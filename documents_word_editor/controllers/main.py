@@ -37,7 +37,7 @@ class WordEditorController(http.Controller):
         param = env['ir.config_parameter'].sudo()
         host_url = (param.get_param('documents_word_editor.wopi_host_url')
                     or param.get_param('web.base.url') or '').rstrip('/')
-        wopi_src = '%s/wopi/files/%s' % (host_url, document.id)
+        wopi_src = '%s/wopi/%s/files/%s' % (host_url, quote(env.cr.dbname, safe=''), document.id)
         lang = (env.user.lang or 'fr_FR').replace('_', '-')
         action_url = '%sWOPISrc=%s&lang=%s&closebutton=1' % (urlsrc, quote(wopi_src, safe=''), lang)
 
@@ -68,9 +68,9 @@ class WordEditorController(http.Controller):
             return token, None
         return token, document
 
-    @http.route('/wopi/files/<int:file_id>', type='http', auth='public',
+    @http.route(['/wopi/files/<int:file_id>', '/wopi/<string:db>/files/<int:file_id>'], type='http', auth='public',
                 methods=['GET', 'POST'], csrf=False, save_session=False)
-    def wopi_check_file_info(self, file_id, access_token=None, **kw):
+    def wopi_check_file_info(self, file_id, access_token=None, db=None, **kw):
         token, document = self._wopi_document(file_id, access_token)
         if not token:
             return request.make_response('Invalid token', status=401)
@@ -105,9 +105,9 @@ class WordEditorController(http.Controller):
         }
         return request.make_json_response(info)
 
-    @http.route('/wopi/files/<int:file_id>/contents', type='http', auth='public',
+    @http.route(['/wopi/files/<int:file_id>/contents', '/wopi/<string:db>/files/<int:file_id>/contents'], type='http', auth='public',
                 methods=['GET', 'POST'], csrf=False, save_session=False)
-    def wopi_contents(self, file_id, access_token=None, **kw):
+    def wopi_contents(self, file_id, access_token=None, db=None, **kw):
         token, document = self._wopi_document(file_id, access_token)
         if not token:
             return request.make_response('Invalid token', status=401)

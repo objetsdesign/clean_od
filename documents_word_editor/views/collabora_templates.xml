@@ -82,6 +82,8 @@
                     <a class="btn secondary" t-att-href="back_url">Retour à Odoo</a>
                     <p style="font-size:12px">Si rien ne se passe, vérifiez que Microsoft Word est installé sur ce poste
                         et autorisez l'ouverture de l'application si le navigateur le demande.</p>
+                    <p style="font-size:12px">Test : ouvrez <a t-att-href="file_url" target="_blank">ce lien</a> dans une
+                        fenêtre de navigation privée. Il doit télécharger le fichier ; sinon, Word ne peut pas le joindre non plus.</p>
                 </div>
                 <script>
                     window.setTimeout(function () {

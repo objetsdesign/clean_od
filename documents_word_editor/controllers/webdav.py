@@ -33,9 +33,10 @@ def _http_date(dt):
     return formatdate(dt.timestamp(), usegmt=True) if dt else formatdate(usegmt=True)
 
 
-def dav_file_url(base_url, token, document):
-    return '%s/word_dav/%s/%s/%s' % (
-        base_url.rstrip('/'), token, document.id, quote(document.name or 'document.docx'))
+def dav_file_url(base_url, dbname, token, document):
+    return '%s/word_dav/%s/%s/%s/%s' % (
+        base_url.rstrip('/'), quote(dbname, safe=''), token, document.id,
+        quote(document.name or 'document.docx'))
 
 
 class WordWebDavController(http.Controller):
@@ -53,11 +54,12 @@ class WordWebDavController(http.Controller):
         token = request.env['documents.word.wopi.token']._generate(document, request.env.user, can_write)
         param = request.env['ir.config_parameter'].sudo()
         base_url = param.get_param('documents_word_editor.dav_base_url') or param.get_param('web.base.url')
-        file_url = dav_file_url(base_url, token.token, document)
+        file_url = dav_file_url(base_url, request.env.cr.dbname, token.token, document)
         word_url = 'ms-word:%s|u|%s' % ('ofe' if can_write else 'ofv', file_url)
         return request.render('documents_word_editor.open_in_word_page', {
             'doc_name': document.name,
             'word_url': word_url,
+            'file_url': file_url,
             'back_url': '/odoo/word-documents',
             'can_write': can_write,
             'is_https': file_url.startswith('https://'),
@@ -128,9 +130,9 @@ class WordWebDavController(http.Controller):
             ('Lock-Token', '<%s>' % lock_token),
         ])
 
-    @http.route('/word_dav/<string:token>/<int:document_id>', type='http', auth='public',
+    @http.route('/word_dav/<string:db>/<string:token>/<int:document_id>', type='http', auth='public',
                 methods=DAV_METHODS, csrf=False, save_session=False)
-    def dav_folder(self, token, document_id, **kw):
+    def dav_folder(self, db, token, document_id, **kw):
         """Le « dossier » qui contient le fichier : Word l'interroge avant d'ouvrir."""
         method = request.httprequest.method
         token_rec, document = self._resolve(token, document_id)
@@ -146,14 +148,14 @@ class WordWebDavController(http.Controller):
             return self._multistatus(entries)
         return self._response(b'', 405)
 
-    @http.route(['/word_dav/<string:token>/<int:document_id>/',
-                 '/word_dav/<string:token>/<int:document_id>/<path:filename>'],
+    @http.route(['/word_dav/<string:db>/<string:token>/<int:document_id>/',
+                 '/word_dav/<string:db>/<string:token>/<int:document_id>/<path:filename>'],
                 type='http', auth='public', methods=DAV_METHODS, csrf=False, save_session=False)
-    def dav_file(self, token, document_id, filename=None, **kw):
+    def dav_file(self, db, token, document_id, filename=None, **kw):
         httpreq = request.httprequest
         method = httpreq.method
         if not filename:
-            return self.dav_folder(token, document_id)
+            return self.dav_folder(db, token, document_id)
         token_rec, document = self._resolve(token, document_id)
         if not token_rec:
             return self._response(b'', 401)

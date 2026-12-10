@@ -42,6 +42,17 @@ du module **Documents** directement sur le serveur Odoo, sans téléchargement.
 
 ## Ouvrir dans Microsoft Word (poste de travail)
 
+**Important – serveur avec plusieurs bases de données** : Word n'envoie pas le cookie
+de session d'Odoo. Le nom de la base est donc inclus dans le lien. Pour que ce lien
+marche aussi juste après un redémarrage d'Odoo, chargez le module au démarrage du serveur :
+```ini
+# odoo.conf
+server_wide_modules = base,web,documents_word_editor
+```
+(ou l'option `--load=base,web,documents_word_editor`), puis redémarrez Odoo.
+Avec une seule base, ou avec `--db-filter`, ce réglage n'est pas nécessaire.
+
+
 - Microsoft Word doit être installé sur le poste de l'utilisateur.
 - Odoo doit être accessible en **HTTPS** avec un certificat valide, sinon Word refuse
   souvent d'enregistrer. Renseigner l'adresse dans Paramètres > « URL d'Odoo pour Microsoft Word »
