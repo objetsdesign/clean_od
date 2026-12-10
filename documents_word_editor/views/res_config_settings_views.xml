@@ -29,9 +29,23 @@
                         </setting>
                     </block>
                     <block title="Éditeur Word dans Odoo" name="word_editor_superdoc">
-                        <setting string="Moteur DOCX"
-                                 help="Laisser vide : les navigateurs téléchargent le moteur depuis cdn.jsdelivr.net (une fois, puis il reste en cache).">
-                            <field name="word_editor_engine_url" placeholder="https://cdn.jsdelivr.net/npm/@superdoc/docx-engine@0.38.0"/>
+                        <setting string="Moteur DOCX sur ce serveur"
+                                 help="Recommandé : le serveur télécharge une fois le moteur de SuperDoc (environ 25 Mo) et le sert lui-même. Les postes n'ont plus besoin d'accéder à cdn.jsdelivr.net.">
+                            <button name="action_word_install_engine" type="object" icon="fa-download"
+                                    string="Installer / mettre à jour le moteur sur le serveur" class="btn-primary"/>
+                            <div class="mt8">
+                                <span class="fw-bold">État : </span>
+                                <field name="word_editor_engine_status" readonly="1" class="d-inline"/>
+                            </div>
+                            <div class="text-muted small mt8">
+                                Le moteur DOCX est un logiciel propriétaire de SuperDoc, gratuit pour un usage
+                                conforme à l'AGPL. En l'installant, vous acceptez
+                                <a href="https://docs.superdoc.dev/resources/docx-engine-license" target="_blank">sa licence</a>.
+                            </div>
+                        </setting>
+                        <setting string="URL du moteur (avancé)"
+                                 help="Uniquement si vous hébergez le moteur ailleurs. Laisser vide sinon.">
+                            <field name="word_editor_engine_url" placeholder="(vide)"/>
                         </setting>
                     </block>
                     <block title="Microsoft Word (poste de travail)" name="word_editor_msword">

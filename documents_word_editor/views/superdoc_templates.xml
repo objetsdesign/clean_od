@@ -8,8 +8,8 @@
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <meta t-if="engine_url" name="superdoc-engine-url" t-att-content="engine_url"/>
                 <title t-esc="doc_name"/>
-                <link rel="stylesheet" href="/documents_word_editor/static/lib/superdoc/superdoc.min.css"/>
-                <link rel="stylesheet" href="/documents_word_editor/static/src/css/superdoc_page.css"/>
+                <link rel="stylesheet" t-att-href="'/documents_word_editor/static/lib/superdoc/superdoc.min.css?v=' + asset_version"/>
+                <link rel="stylesheet" t-att-href="'/documents_word_editor/static/src/css/superdoc_page.css?v=' + asset_version"/>
             </head>
             <body>
                 <div id="wd_app"
@@ -40,9 +40,9 @@
                     <div id="wd_toolbar"/>
                     <div id="wd_editor_wrap"><div id="wd_editor"/></div>
                 </div>
-                <script src="/documents_word_editor/static/src/js/superdoc_config.js"/>
-                <script src="/documents_word_editor/static/lib/superdoc/superdoc.min.js"/>
-                <script src="/documents_word_editor/static/src/js/superdoc_page.js"/>
+                <script t-att-src="'/documents_word_editor/static/src/js/superdoc_config.js?v=' + asset_version"/>
+                <script t-att-src="'/documents_word_editor/static/lib/superdoc/superdoc.min.js?v=' + asset_version"/>
+                <script t-att-src="'/documents_word_editor/static/src/js/superdoc_page.js?v=' + asset_version"/>
             </body>
         </html>
     </template>

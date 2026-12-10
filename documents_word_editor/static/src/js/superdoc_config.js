@@ -3,6 +3,8 @@
     "use strict";
     var meta = document.querySelector('meta[name="superdoc-engine-url"]');
     if (meta && meta.content) {
-        window.SUPERDOC_ENGINE_CDN_BASE_URL = meta.content;
+        var url = meta.content;
+        if (url.charAt(0) === "/") { url = window.location.origin + url; }
+        window.SUPERDOC_ENGINE_CDN_BASE_URL = url;
     }
 })();

@@ -163,6 +163,16 @@
             return;
         }
         console.error("Éditeur Word – ouverture impossible :", reason);
+        var text = String((reason && reason.message) || reason || "");
+        if (/DOCX Engine|runtime is unavailable|dynamically imported module|Failed to fetch/i.test(text)) {
+            // Le problème vient du moteur de l'éditeur, pas du fichier : inutile de le réparer.
+            resetEditor();
+            showError("Le moteur de l'éditeur Word n'a pas pu être chargé sur ce poste " +
+                      "(accès à Internet, pare-feu, proxy ou antivirus). Solution : un administrateur " +
+                      "clique sur « Installer le moteur sur le serveur » dans Documents > Word > Paramètres, " +
+                      "puis rechargez cette page.");
+            return;
+        }
         if (!repairTried) {
             repairTried = true;
             setStatus("Le fichier ne s'ouvre pas tel quel, réparation sur le serveur…");

@@ -5,12 +5,18 @@ Le fichier .docx est ouvert tel quel dans la page (pas de conversion HTML)
 et renvoyé au serveur au format .docx à l'enregistrement.
 """
 import logging
+import mimetypes
+import os
+
+import werkzeug.utils
 
 from odoo import http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 
 from ..utils import docx_converter
+from ..utils import engine as superdoc_engine
+from odoo.modules.module import get_manifest
 from ..utils.docx_converter import DOCX_MIMETYPE
 
 _logger = logging.getLogger(__name__)
@@ -37,9 +43,32 @@ class WordSuperDocController(http.Controller):
             'embedded': kw.get('embedded') == '1',
             'user_name': request.env.user.name,
             'user_email': request.env.user.email or '',
-            'engine_url': request.env['ir.config_parameter'].sudo().get_param(
-                'documents_word_editor.engine_url') or '',
+            'engine_url': self._engine_url(),
+            'asset_version': get_manifest('documents_word_editor').get('version', '1'),
         })
+
+    @staticmethod
+    def _engine_url():
+        custom = request.env['ir.config_parameter'].sudo().get_param('documents_word_editor.engine_url')
+        if custom:
+            return custom
+        if superdoc_engine.engine_installed():
+            return '/documents_word_editor/engine'
+        return ''
+
+    @http.route('/documents_word_editor/engine/<path:subpath>', type='http', auth='user')
+    def engine_file(self, subpath, **kw):
+        base = os.path.realpath(superdoc_engine.engine_dir())
+        full = os.path.realpath(os.path.join(base, subpath))
+        if not full.startswith(base + os.sep) or not os.path.isfile(full):
+            raise request.not_found()
+        if full.endswith(('.js', '.mjs')):
+            mimetype = 'text/javascript'
+        else:
+            mimetype = mimetypes.guess_type(full)[0] or 'application/octet-stream'
+        return werkzeug.utils.send_file(
+            full, request.httprequest.environ, mimetype=mimetype,
+            max_age=31536000, conditional=True)
 
     @http.route('/documents_word_editor/word/<int:document_id>/file', type='http', auth='user')
     def word_file(self, document_id, **kw):

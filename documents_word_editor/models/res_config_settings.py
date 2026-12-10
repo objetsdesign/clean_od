@@ -9,6 +9,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..utils import docx_converter
+from ..utils import engine as superdoc_engine
 
 _logger = logging.getLogger(__name__)
 
@@ -54,7 +55,35 @@ class ResConfigSettings(models.TransientModel):
         config_parameter='documents_word_editor.max_versions',
         help='0 = illimité',
     )
+    word_editor_engine_status = fields.Char(string='Moteur DOCX', compute='_compute_word_editor_engine_status')
     word_editor_status = fields.Char(string='Convertisseurs détectés', compute='_compute_word_editor_status')
+
+    @api.depends('word_editor_engine_url')
+    def _compute_word_editor_engine_status(self):
+        for rec in self:
+            if superdoc_engine.engine_installed():
+                rec.word_editor_engine_status = 'Installé sur ce serveur (version %s)' % superdoc_engine.ENGINE_VERSION
+            else:
+                rec.word_editor_engine_status = 'Non installé : les navigateurs le téléchargent depuis cdn.jsdelivr.net'
+
+    def action_word_install_engine(self):
+        self.ensure_one()
+        if not self.env.user._is_system():
+            raise UserError(_("Seul un administrateur peut installer le moteur."))
+        try:
+            superdoc_engine.install_engine()
+        except Exception as exc:
+            raise UserError(_("Téléchargement du moteur impossible : %s", exc)) from exc
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Moteur installé'),
+                'message': _("Le moteur DOCX est maintenant servi par ce serveur Odoo."),
+                'type': 'success',
+                'next': {'type': 'ir.actions.client', 'tag': 'reload'},
+            },
+        }
 
     @api.depends('word_editor_soffice_path')
     def _compute_word_editor_status(self):
