@@ -126,9 +126,11 @@ class DocumentsDocument(models.Model):
         mode = self._word_param('mode', 'superdoc')
         if mode == 'superdoc':
             return {
-                'type': 'ir.actions.act_url',
-                'url': '/documents_word_editor/word/%s' % self.id,
-                'target': 'self',
+                'type': 'ir.actions.client',
+                'tag': 'documents_word_editor.word_editor',
+                'name': self.name,
+                'params': {'document_id': self.id},
+                'context': {'active_id': self.id},
             }
         if mode == 'wopi':
             return {

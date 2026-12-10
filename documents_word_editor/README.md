@@ -13,9 +13,9 @@ du module **Documents** directement sur le serveur Odoo, sans téléchargement.
 - **Ouvrir dans Word** : ouvre le fichier dans **Microsoft Word installé sur le poste**
   (interface Word habituelle). Ctrl+S dans Word enregistre directement dans Odoo, et
   l'ancienne version est gardée dans l'historique. Fonctionne avec Word 2016, 2019, 2021 et 365 sous Windows et Mac.
-- **Éditeur Word dans Odoo (par défaut)** : le bouton *Éditer en ligne* ouvre le .docx tel quel
-  dans Odoo, avec une barre d'outils type Word (polices, couleurs, listes, tableaux, images,
-  en-têtes, zoom…). Ctrl+S ou « Enregistrer » met à jour le fichier sur le serveur. Aucun
+- **Ouvrir avec Word (par défaut)** : un clic ouvre le .docx tel quel, en édition, à l'intérieur
+  d'Odoo (le menu Odoo reste visible), avec une barre d'outils type Word (polices, couleurs, listes, tableaux, images,
+  en-têtes, zoom…). L'enregistrement est automatique (2 s après chaque modification) ; « Fermer » revient à la liste. Aucun
   logiciel à installer, ni sur le serveur ni sur les postes.
 - **Autres moteurs d'édition en ligne** (Paramètres > Éditeur Word) :
   | Moteur | Avantages | Limites |

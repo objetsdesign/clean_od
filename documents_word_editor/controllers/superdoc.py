@@ -33,6 +33,7 @@ class WordSuperDocController(http.Controller):
                 document.id, request.csrf_token()),
             'download_url': '/web/content/%s?download=true' % document.attachment_id.id,
             'back_url': '/odoo/word-documents',
+            'embedded': kw.get('embedded') == '1',
             'user_name': request.env.user.name,
             'user_email': request.env.user.email or '',
             'engine_url': request.env['ir.config_parameter'].sudo().get_param(
@@ -61,7 +62,10 @@ class WordSuperDocController(http.Controller):
         if not data or data[:2] != b'PK':
             return request.make_json_response({'ok': False, 'error': 'Fichier .docx invalide'}, status=400)
         try:
-            document._word_write_content(data, note='Éditeur Word (navigateur)', origin='internal')
+            document._word_write_content(
+                data, note='Éditeur Word (navigateur)', origin='internal',
+                autosave=kw.get('autosave') == '1',
+            )
         except (AccessError, UserError) as exc:
             return request.make_json_response({'ok': False, 'error': str(exc)}, status=403)
         return request.make_json_response({'ok': True, 'size': len(data)})

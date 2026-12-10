@@ -18,10 +18,11 @@
                      t-att-data-back-url="back_url"
                      t-att-data-doc-name="doc_name"
                      t-att-data-can-write="'1' if can_write else '0'"
+                     t-att-data-embedded="'1' if embedded else '0'"
                      t-att-data-user-name="user_name"
                      t-att-data-user-email="user_email">
                     <header id="wd_header">
-                        <a id="wd_back" t-att-href="back_url" title="Retour à Odoo">&#8592;</a>
+                        <a id="wd_back" t-att-href="back_url" title="Fermer et revenir à Odoo">&#8592;</a>
                         <div id="wd_logo">W</div>
                         <div id="wd_title">
                             <div id="wd_name" t-esc="doc_name"/>
@@ -33,6 +34,7 @@
                             <button t-if="can_write" id="wd_save" class="wd_btn wd_primary" disabled="disabled">
                                 Enregistrer
                             </button>
+                            <button id="wd_close" class="wd_btn">Fermer</button>
                         </div>
                     </header>
                     <div id="wd_toolbar"/>

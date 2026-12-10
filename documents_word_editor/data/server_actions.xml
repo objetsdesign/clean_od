@@ -2,21 +2,12 @@
 <odoo>
     <!-- Disponibles dans le menu « Actions » des documents sélectionnés -->
     <record id="server_action_edit_word" model="ir.actions.server">
-        <field name="name">Éditer le document Word</field>
+        <field name="name">Ouvrir avec Word</field>
         <field name="model_id" ref="documents.model_documents_document"/>
         <field name="binding_model_id" ref="documents.model_documents_document"/>
         <field name="binding_view_types">list,kanban,form</field>
         <field name="state">code</field>
         <field name="code">action = records[:1].action_edit_word()</field>
-    </record>
-
-    <record id="server_action_open_in_word" model="ir.actions.server">
-        <field name="name">Ouvrir dans Microsoft Word</field>
-        <field name="model_id" ref="documents.model_documents_document"/>
-        <field name="binding_model_id" ref="documents.model_documents_document"/>
-        <field name="binding_view_types">list,kanban,form</field>
-        <field name="state">code</field>
-        <field name="code">action = records[:1].action_open_in_word()</field>
     </record>
 
     <record id="server_action_word_history" model="ir.actions.server">

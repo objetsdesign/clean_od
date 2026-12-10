@@ -8,8 +8,12 @@
     var cfg = app.dataset;
     var canWrite = cfg.canWrite === "1";
     var superdoc = null;
+    var embedded = cfg.embedded === "1";
     var dirty = false;
     var saving = false;
+    var pendingSave = false;
+    var autosaveTimer = null;
+    var AUTOSAVE_DELAY = 2000;
 
     function setStatus(text) { statusEl.textContent = text; }
 
@@ -20,6 +24,9 @@
             setStatus("Modifications non enregistrées");
         }
         if (saveBtn) { saveBtn.disabled = false; }
+        // Enregistrement automatique (comme Word 365)
+        clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(function () { save(true); }, AUTOSAVE_DELAY);
     }
 
     function showError(message) {
@@ -30,14 +37,19 @@
         setStatus("Erreur");
     }
 
-    function save() {
-        if (!superdoc || saving || !canWrite) { return; }
+    function save(isAutosave) {
+        if (!superdoc || !canWrite) { return Promise.resolve(); }
+        if (saving) { pendingSave = true; return Promise.resolve(); }
+        if (isAutosave && !dirty) { return Promise.resolve(); }
+        clearTimeout(autosaveTimer);
+        dirty = false;
         saving = true;
         if (saveBtn) { saveBtn.disabled = true; }
         setStatus("Enregistrement…");
-        Promise.resolve(superdoc.export({ triggerDownload: false }))
+        return Promise.resolve(superdoc.export({ triggerDownload: false }))
             .then(function (blob) {
-                return fetch(cfg.saveUrl, {
+                return fetch(cfg.saveUrl + (isAutosave ? "&autosave=1" : ""), {
+                    keepalive: blob.size < 60000,
                     method: "POST",
                     credentials: "same-origin",
                     headers: { "Content-Type": "application/octet-stream" },
@@ -52,22 +64,62 @@
                 });
             })
             .then(function () {
-                dirty = false;
                 var now = new Date();
+                if (saveBtn && !dirty) { saveBtn.disabled = true; }
                 setStatus("Enregistré dans Odoo à " + now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }));
             })
             .catch(function (err) {
+                dirty = true;
                 setStatus("Échec de l'enregistrement : " + err.message);
                 if (saveBtn) { saveBtn.disabled = false; }
             })
-            .finally(function () { saving = false; });
+            .finally(function () {
+                saving = false;
+                if (pendingSave || dirty) {
+                    pendingSave = false;
+                    if (dirty) { save(true); }
+                }
+            });
     }
+
+    function closeEditor(ev) {
+        if (ev) { ev.preventDefault(); }
+        var leave = function () {
+            if (embedded && window.parent !== window) {
+                window.parent.postMessage({ type: "wd_close" }, window.location.origin);
+            } else {
+                window.location.href = cfg.backUrl;
+            }
+        };
+        if (dirty || saving) {
+            setStatus("Enregistrement avant fermeture…");
+            var waitSaved = function () {
+                if (saving) { setTimeout(waitSaved, 200); return; }
+                if (dirty) { save(false).then(waitSaved); return; }
+                leave();
+            };
+            if (!saving) { save(false).then(waitSaved); } else { waitSaved(); }
+        } else {
+            leave();
+        }
+    }
+
+    document.getElementById("wd_close").addEventListener("click", closeEditor);
+    document.getElementById("wd_back").addEventListener("click", closeEditor);
+    if (embedded) { document.getElementById("wd_back").style.display = "none"; }
+
+    // Odoo demande un dernier enregistrement quand on quitte l'écran par le menu
+    window.addEventListener("message", function (ev) {
+        if (ev.origin === window.location.origin && ev.data && ev.data.type === "wd_save_now" && dirty) {
+            save(false);
+        }
+    });
 
     // Ctrl+S / Cmd+S
     document.addEventListener("keydown", function (ev) {
         if ((ev.ctrlKey || ev.metaKey) && (ev.key === "s" || ev.key === "S")) {
             ev.preventDefault();
-            save();
+            save(false);
         }
     }, true);
 
@@ -80,7 +132,7 @@
     });
     document.getElementById("wd_toolbar").addEventListener("click", function () { markDirty(); }, true);
 
-    if (saveBtn) { saveBtn.addEventListener("click", save); }
+    if (saveBtn) { saveBtn.addEventListener("click", function () { save(false); }); }
 
     window.addEventListener("beforeunload", function (ev) {
         if (dirty) { ev.preventDefault(); ev.returnValue = ""; }
@@ -109,7 +161,7 @@
                 ui: { toolbar: { container: "#wd_toolbar" } },
                 telemetry: { enabled: false },
                 onReady: function () {
-                    setStatus(canWrite ? "Prêt – Ctrl+S pour enregistrer dans Odoo" : "Lecture seule");
+                    setStatus(canWrite ? "Enregistrement automatique dans Odoo" : "Lecture seule");
                 },
             });
             window.wdSuperDoc = superdoc;

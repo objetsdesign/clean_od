@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Documents - Éditeur Word',
-    'version': '18.0.2.1.0',
+    'version': '18.0.3.0.0',
     'summary': "Créer, éditer et versionner les fichiers Word (.docx) du module Documents directement sur le serveur",
     'description': """
 Éditeur Word pour Odoo Documents
@@ -42,6 +42,9 @@
     'assets': {
         'web.assets_backend': [
             'documents_word_editor/static/src/scss/word_editor.scss',
+            'documents_word_editor/static/src/word_action/word_editor_action.js',
+            'documents_word_editor/static/src/word_action/word_editor_action.xml',
+            'documents_word_editor/static/src/word_action/word_editor_action.scss',
         ],
     },
     'installable': True,

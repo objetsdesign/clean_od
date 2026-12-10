@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="documents_word_editor.WordEditorAction">
+        <div class="o_action o_word_editor_action">
+            <iframe t-if="documentId" t-ref="frame" t-att-src="src" title="Éditeur Word"
+                    class="o_word_editor_frame" allow="clipboard-read; clipboard-write"/>
+            <div t-else="" class="alert alert-warning m-4">
+                Aucun document à ouvrir. Retournez dans Documents &gt; Word et cliquez sur « Ouvrir avec Word ».
+            </div>
+        </div>
+    </t>
+</templates>
