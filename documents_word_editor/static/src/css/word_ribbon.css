@@ -1,0 +1,140 @@
+/* Ruban façon Microsoft Word 2016 */
+:root {
+    --wd-blue: #2b579a;
+    --wd-blue-dark: #1e4078;
+    --wd-ribbon: #f3f3f3;
+    --wd-border: #d4d4d4;
+    --wd-hover: #c5d9f1;
+    --wd-active: #a9c4e8;
+    --wd-text: #262626;
+}
+
+/* ---- Barre de titre ---- */
+#wd_header { background: var(--wd-blue); padding: 0 8px; height: 34px; gap: 6px; }
+#wd_qat { display: flex; align-items: center; gap: 2px; }
+.wd_qbtn { background: transparent; border: 0; color: #fff; width: 30px; height: 28px; border-radius: 2px; cursor: pointer; font-size: 14px; }
+.wd_qbtn:hover:not([disabled]) { background: rgba(255, 255, 255, .18); }
+.wd_qbtn[disabled] { opacity: .45; cursor: default; }
+#wd_title { flex: 1 1 auto; text-align: center; color: #fff; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#wd_title #wd_name { font-weight: 400; display: inline; font-size: 13px; }
+#wd_title .wd_appname { opacity: .9; }
+#wd_title #wd_status { display: inline; margin-left: 14px; font-size: 11px; opacity: .8; }
+.wd_hbtn { background: transparent; border: 1px solid rgba(255, 255, 255, .5); color: #fff; padding: 3px 10px; border-radius: 2px; cursor: pointer; font-size: 12px; font-family: inherit; }
+.wd_hbtn:hover { background: rgba(255, 255, 255, .18); }
+#wd_logo, #wd_back { display: none !important; }
+
+/* ---- Onglets ---- */
+#wd_tabs { display: flex; align-items: stretch; background: var(--wd-blue); padding: 0 4px; height: 30px; flex: 0 0 auto; }
+.wd_tab { background: transparent; border: 0; color: #fff; padding: 0 14px; font-size: 13px; font-family: inherit; cursor: pointer; border-radius: 0; }
+.wd_tab:hover { background: rgba(255, 255, 255, .15); }
+.wd_tab.wd_tabon { background: var(--wd-ribbon); color: var(--wd-blue); }
+.wd_filetab { background: var(--wd-blue-dark); font-weight: 400; margin-right: 2px; }
+.wd_filetab:hover { background: #163262; }
+.wd_tab.wd_ctx { color: #ffe08a; }
+.wd_tab.wd_ctx.wd_tabon { color: #8a6d00; border-top: 3px solid #e8b100; }
+.wd_tabspacer { flex: 1 1 auto; }
+.wd_collapse { padding: 0 10px; }
+
+/* ---- Ruban ---- */
+#wd_ribbon { background: var(--wd-ribbon); border-bottom: 1px solid var(--wd-border); flex: 0 0 auto; color: var(--wd-text); font-size: 12px; overflow-x: auto; overflow-y: hidden; }
+#wd_ribbon.wd_hidden { display: none; }
+.wd_panel { display: flex; align-items: stretch; height: 96px; padding: 2px 2px 0; }
+.wd_group { display: flex; flex-direction: column; padding: 0 6px; border-right: 1px solid #dadada; flex: 0 0 auto; }
+.wd_gbody { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.wd_glabel { text-align: center; color: #666; font-size: 11px; padding: 1px 0 3px; white-space: nowrap; }
+.wd_row { display: flex; align-items: center; gap: 1px; }
+.wd_col { display: flex; flex-direction: column; gap: 1px; justify-content: center; }
+.wd_sep { width: 1px; height: 18px; background: #d0d0d0; margin: 0 3px; }
+
+.wd_btn { background: transparent; border: 1px solid transparent; color: var(--wd-text); cursor: pointer; font-family: inherit; font-size: 12px; border-radius: 1px; display: inline-flex; align-items: center; gap: 4px; }
+.wd_btn:hover:not([disabled]) { background: var(--wd-hover); border-color: #a8c6ee; }
+.wd_btn.wd_active { background: var(--wd-active); border-color: #7da2ce; }
+.wd_btn[disabled], .wd_btn.wd_unsupported { opacity: .4; cursor: default; }
+.wd_small { height: 24px; min-width: 24px; padding: 0 4px; justify-content: center; }
+.wd_small .fa { font-size: 13px; }
+.wd_col .wd_small { justify-content: flex-start; padding: 0 6px; }
+.wd_large { flex-direction: column; justify-content: flex-start; height: 76px; min-width: 52px; max-width: 86px; padding: 4px 4px 2px; gap: 3px; }
+.wd_large .fa { font-size: 26px; color: var(--wd-blue); }
+.wd_large .wd_lbl { white-space: normal; line-height: 1.15; text-align: center; font-size: 11.5px; }
+.wd_large .wd_caret { font-size: 9px !important; color: #555 !important; }
+.wd_caret { font-size: 9px; color: #555; }
+.wd_txt { font-weight: 700; font-size: 14px; font-family: Georgia, serif; }
+.wd_txt.wd_sm { font-size: 11px; }
+.wd_txt sup { font-size: 9px; font-family: Arial, sans-serif; }
+
+/* listes déroulantes Police / Taille */
+.wd_combo { height: 24px; display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; background: #fff; border: 1px solid #c6c6c6; padding: 0 4px; font-family: inherit; font-size: 12px; cursor: pointer; margin-right: 2px; }
+.wd_combo:hover { border-color: #a8c6ee; }
+.wd_comboval { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* couleurs */
+.wd_split { display: inline-flex; align-items: stretch; }
+.wd_split .wd_splitcaret { min-width: 14px; padding: 0 1px; }
+.wd_colorglyph { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+.wd_colorbar { display: block; width: 16px; height: 4px; margin-top: 1px; }
+.wd_u { text-decoration: none; }
+.wd_colors { padding: 6px; }
+.wd_ctitle { font-size: 11px; color: #555; background: #f0f0f0; padding: 3px 6px; margin: 4px -6px; font-weight: 600; }
+.wd_crow { display: flex; gap: 2px; margin-bottom: 2px; }
+.wd_crow.wd_hl { flex-wrap: wrap; width: 110px; }
+.wd_swatch { width: 18px; height: 18px; border: 1px solid #c8c8c8; cursor: pointer; padding: 0; }
+.wd_swatch:hover { outline: 2px solid #f29436; outline-offset: -1px; }
+
+/* galerie de styles */
+.wd_gallerywrap { display: flex; align-items: stretch; background: #fff; border: 1px solid #c6c6c6; height: 62px; }
+.wd_gallery { display: flex; overflow: hidden; max-width: 560px; }
+.wd_style { width: 78px; flex: 0 0 auto; background: #fff; border: 1px solid transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 2px 3px; font-family: inherit; overflow: hidden; }
+.wd_style:hover { border-color: #a8c6ee; background: #e9f1fb; }
+.wd_style.wd_active { border-color: #7da2ce; background: #dbe8f7; }
+.wd_ssample { white-space: nowrap; overflow: hidden; max-width: 100%; color: #000; line-height: 1.2; }
+.wd_sname { font-size: 10.5px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.wd_gmore { border-left: 1px solid #ddd !important; height: auto !important; }
+.wd_stylelist { display: grid; grid-template-columns: repeat(4, 80px); gap: 2px; padding: 4px; }
+
+/* menus */
+.wd_menu { position: fixed; z-index: 1000; background: #fff; border: 1px solid #c6c6c6; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); min-width: 180px; font-size: 12.5px; color: var(--wd-text); }
+.wd_menu.wd_scroll { max-height: 60vh; overflow-y: auto; }
+.wd_list { display: flex; flex-direction: column; padding: 3px 0; }
+.wd_mitem { display: flex; align-items: center; gap: 8px; width: 100%; background: transparent; border: 0; padding: 5px 14px; text-align: left; cursor: pointer; font-family: inherit; font-size: 12.5px; color: var(--wd-text); }
+.wd_mitem:hover { background: var(--wd-hover); }
+.wd_mitem.wd_active { background: var(--wd-active); }
+.wd_mitem .fa { width: 16px; color: var(--wd-blue); }
+.wd_mitem small { margin-left: auto; color: #777; font-size: 10.5px; padding-left: 16px; white-space: nowrap; }
+.wd_filemenuwrap { min-width: 260px; }
+.wd_filemenu .wd_mitem { padding: 9px 16px; font-size: 13.5px; }
+
+/* grille tableau */
+.wd_gridlabel { padding: 6px 8px; font-size: 12px; background: #f0f0f0; font-weight: 600; }
+.wd_grid { display: grid; grid-template-columns: repeat(10, 16px); gap: 2px; padding: 6px 8px; }
+.wd_gcell { width: 16px; height: 16px; border: 1px solid #b9b9b9; background: #fff; cursor: pointer; }
+.wd_gcell.on { border-color: #f29436; background: #fde9d9; }
+
+/* boîtes de dialogue */
+.wd_overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .25); z-index: 2000; display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; }
+.wd_dialog { background: #fff; width: 380px; max-width: 92vw; box-shadow: 0 8px 30px rgba(0, 0, 0, .3); border: 1px solid #b7b7b7; font-size: 13px; }
+.wd_dtitle { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-weight: 600; color: var(--wd-blue); }
+.wd_dbody { padding: 4px 14px 10px; display: flex; flex-direction: column; gap: 8px; }
+.wd_field { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wd_field input { width: 60%; padding: 4px 6px; border: 1px solid #b9b9b9; font-size: 13px; }
+.wd_field input:focus { outline: 1px solid var(--wd-blue); }
+.wd_dfoot { display: flex; justify-content: flex-end; gap: 6px; padding: 10px 14px; background: #f3f3f3; }
+.wd_dbtn { background: #fdfdfd; border: 1px solid #adadad; padding: 4px 14px; cursor: pointer; font-family: inherit; font-size: 12.5px; min-width: 32px; }
+.wd_dbtn:hover { background: var(--wd-hover); border-color: #7da2ce; }
+.wd_dbtn.wd_primary { background: var(--wd-blue); color: #fff; border-color: var(--wd-blue); }
+.wd_x { background: transparent; border: 0; cursor: pointer; font-size: 14px; color: #555; }
+
+/* volet Rechercher / Remplacer */
+.wd_find { position: absolute; right: 24px; top: 172px; z-index: 900; background: #fff; border: 1px solid #c6c6c6; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); padding: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+.wd_frow { display: flex; align-items: center; gap: 4px; }
+.wd_frow input { width: 220px; padding: 4px 6px; border: 1px solid #b9b9b9; font-size: 13px; }
+.wd_finfo { color: #666; min-width: 70px; text-align: center; font-size: 11.5px; }
+.d-none { display: none !important; }
+
+/* zone document façon Word */
+#wd_editor_wrap { background: #e6e6e6; }
+
+/* impression : seulement le document */
+@media print {
+    #wd_header, #wd_tabs, #wd_ribbon, .wd_find, .wd_menu, .wd_overlay { display: none !important; }
+    html, body, #wd_app, #wd_editor_wrap { height: auto !important; overflow: visible !important; background: #fff !important; }
+}

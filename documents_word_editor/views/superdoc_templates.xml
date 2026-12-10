@@ -9,7 +9,9 @@
                 <meta t-if="engine_url" name="superdoc-engine-url" t-att-content="engine_url"/>
                 <title t-esc="doc_name"/>
                 <link rel="stylesheet" t-att-href="'/documents_word_editor/static/lib/superdoc/superdoc.min.css?v=' + asset_version"/>
+                <link rel="stylesheet" href="/web/static/src/libs/fontawesome/css/font-awesome.css"/>
                 <link rel="stylesheet" t-att-href="'/documents_word_editor/static/src/css/superdoc_page.css?v=' + asset_version"/>
+                <link rel="stylesheet" t-att-href="'/documents_word_editor/static/src/css/word_ribbon.css?v=' + asset_version"/>
             </head>
             <body>
                 <div id="wd_app"
@@ -20,30 +22,35 @@
                      t-att-data-can-write="'1' if can_write else '0'"
                      t-att-data-embedded="'1' if embedded else '0'"
                      t-att-data-user-name="user_name"
-                     t-att-data-user-email="user_email">
+                     t-att-data-user-email="user_email"
+                     t-att-data-download-url="download_url">
                     <header id="wd_header">
-                        <a id="wd_back" t-att-href="back_url" title="Fermer et revenir à Odoo">&#8592;</a>
-                        <div id="wd_logo">W</div>
+                        <div id="wd_qat">
+                            <button t-if="can_write" id="wd_save" class="wd_qbtn" title="Enregistrer (Ctrl+S)" disabled="disabled"><i class="fa fa-floppy-o"/></button>
+                            <button class="wd_qbtn" data-cmd="undo" title="Annuler (Ctrl+Z)"><i class="fa fa-undo"/></button>
+                            <button class="wd_qbtn" data-cmd="redo" title="Rétablir (Ctrl+Y)"><i class="fa fa-repeat"/></button>
+                        </div>
                         <div id="wd_title">
-                            <div id="wd_name" t-esc="doc_name"/>
-                            <div id="wd_status">Chargement…</div>
+                            <span id="wd_name" t-esc="doc_name"/><span class="wd_appname"> - Word</span>
+                            <span id="wd_status">Chargement…</span>
                         </div>
                         <div id="wd_actions">
                             <span t-if="not can_write" class="wd_badge">Lecture seule</span>
-                            <a class="wd_btn" t-att-href="download_url">Télécharger</a>
-                            <button t-if="can_write" id="wd_save" class="wd_btn wd_primary" disabled="disabled">
-                                Enregistrer
-                            </button>
-                            <button id="wd_close" class="wd_btn">Fermer</button>
+                            <a id="wd_back" t-att-href="back_url" class="d-none">Retour</a>
+                            <button id="wd_close" class="wd_hbtn" title="Fermer et revenir à Odoo"><i class="fa fa-times"/> Fermer</button>
                         </div>
                     </header>
-                    <div id="wd_toolbar"/>
+                    <nav id="wd_tabs"/>
+                    <div id="wd_ribbon"/>
+                    <div id="wd_toolbar" style="display:none"/>
                     <div id="wd_editor_wrap"><div id="wd_editor"/></div>
+                    <input type="file" id="wd_image_input" accept="image/png,image/jpeg" style="display:none"/>
                 </div>
                 <script t-att-src="'/documents_word_editor/static/src/js/superdoc_polyfill.js?v=' + asset_version"/>
                 <script t-att-src="'/documents_word_editor/static/src/js/superdoc_config.js?v=' + asset_version"/>
                 <script t-att-src="'/documents_word_editor/static/lib/superdoc/superdoc.min.js?v=' + asset_version"/>
                 <script t-att-src="'/documents_word_editor/static/src/js/superdoc_page.js?v=' + asset_version"/>
+                <script t-att-src="'/documents_word_editor/static/src/js/word_ribbon.js?v=' + asset_version"/>
             </body>
         </html>
     </template>

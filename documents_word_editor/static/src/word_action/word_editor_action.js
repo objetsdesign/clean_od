@@ -14,6 +14,7 @@ export class WordEditorAction extends Component {
 
     setup() {
         this.actionService = useService("action");
+        this.orm = useService("orm");
         this.frame = useRef("frame");
         const params = this.props.action.params || {};
         const context = this.props.action.context || {};
@@ -38,6 +39,11 @@ export class WordEditorAction extends Component {
 
     async onMessage(ev) {
         if (ev.origin !== window.location.origin || !ev.data) {
+            return;
+        }
+        if (ev.data.type === "wd_history" && this.documentId) {
+            const action = await this.orm.call("documents.document", "action_word_history", [[this.documentId]]);
+            await this.actionService.doAction(action);
             return;
         }
         if (ev.data.type === "wd_close") {

@@ -104,6 +104,7 @@
         }
     }
 
+    window.wdEditor = { save: function () { return save(false); }, close: closeEditor, markDirty: markDirty, setStatus: setStatus };
     document.getElementById("wd_close").addEventListener("click", closeEditor);
     document.getElementById("wd_back").addEventListener("click", closeEditor);
     if (embedded) { document.getElementById("wd_back").style.display = "none"; }
@@ -130,7 +131,9 @@
             markDirty();
         }, true);
     });
-    document.getElementById("wd_toolbar").addEventListener("click", function () { markDirty(); }, true);
+    document.getElementById("wd_ribbon").addEventListener("click", function (ev) {
+        if (ev.target.closest("[data-dirty]")) { markDirty(); }
+    }, true);
 
     if (saveBtn) { saveBtn.addEventListener("click", function () { save(false); }); }
 
@@ -154,7 +157,7 @@
         var fresh = document.createElement("div");
         fresh.id = "wd_editor";
         wrap.replaceChildren(fresh);
-        document.getElementById("wd_toolbar").replaceChildren();
+
     }
 
     function onOpenFailure(reason) {
@@ -209,10 +212,11 @@
                     document: file,
                     documentMode: canWrite ? "editing" : "viewing",
                     user: { name: cfg.userName || "Utilisateur", email: cfg.userEmail || "" },
-                    ui: { toolbar: { container: "#wd_toolbar" } },
                     telemetry: { enabled: false },
                     onReady: function () {
                         opened = true;
+                        try { superdoc.ui.commands.executeAsync("measurement-unit", "cm"); } catch (e) { /* ignore */ }
+                        document.dispatchEvent(new CustomEvent("wd:ready", { detail: { superdoc: superdoc, canWrite: canWrite } }));
                         setStatus(canWrite ? (repairTried ? "Fichier réparé – enregistrement automatique dans Odoo"
                                                           : "Enregistrement automatique dans Odoo")
                                            : "Lecture seule");
