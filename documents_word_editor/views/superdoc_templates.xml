@@ -40,6 +40,7 @@
                     <div id="wd_toolbar"/>
                     <div id="wd_editor_wrap"><div id="wd_editor"/></div>
                 </div>
+                <script t-att-src="'/documents_word_editor/static/src/js/superdoc_polyfill.js?v=' + asset_version"/>
                 <script t-att-src="'/documents_word_editor/static/src/js/superdoc_config.js?v=' + asset_version"/>
                 <script t-att-src="'/documents_word_editor/static/lib/superdoc/superdoc.min.js?v=' + asset_version"/>
                 <script t-att-src="'/documents_word_editor/static/src/js/superdoc_page.js?v=' + asset_version"/>

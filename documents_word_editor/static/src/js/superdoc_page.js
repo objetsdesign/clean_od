@@ -183,6 +183,7 @@
         resetEditor();
         showError("Ce document ne peut pas être ouvert dans l'éditeur. " +
                   "Raison : " + (reason && reason.message ? reason.message : String(reason || "inconnue")) +
+                  (reason && reason.cause ? " (" + (reason.cause.message || reason.cause) + ")" : "") +
                   ". Utilisez « Télécharger » pour l'ouvrir sur votre poste.");
     }
 
