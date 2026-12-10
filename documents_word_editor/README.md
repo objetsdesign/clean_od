@@ -10,7 +10,10 @@ du module **Documents** directement sur le serveur Odoo, sans téléchargement.
 - **Nouveau document Word** : crée un .docx vierge dans le dossier choisi et l'ouvre dans l'éditeur.
 - **Actions** « Éditer le document Word » et « Versions du document Word » dans le menu
   *Actions* des documents sélectionnés.
-- **Deux moteurs d'édition** (Paramètres > Éditeur Word) :
+- **Ouvrir dans Word** : ouvre le fichier dans **Microsoft Word installé sur le poste**
+  (interface Word habituelle). Ctrl+S dans Word enregistre directement dans Odoo, et
+  l'ancienne version est gardée dans l'historique. Fonctionne avec Word 2016, 2019, 2021 et 365 sous Windows et Mac.
+- **Deux moteurs d'édition en ligne** (Paramètres > Éditeur Word) :
   | Moteur | Avantages | Limites |
   |---|---|---|
   | Éditeur intégré (par défaut) | Aucun service externe, conversion DOCX <-> HTML sur le serveur | Mise en forme simplifiée (titres, gras, listes, tableaux, images). En-têtes, pieds de page et styles avancés ne sont pas conservés |
@@ -36,6 +39,16 @@ du module **Documents** directement sur le serveur Odoo, sans téléchargement.
    Le module dépend de `documents` (Odoo Enterprise).
 4. Régler le module dans **Documents > Word > Paramètres**. La ligne
    « Convertisseurs détectés » indique ce qui est disponible sur le serveur.
+
+## Ouvrir dans Microsoft Word (poste de travail)
+
+- Microsoft Word doit être installé sur le poste de l'utilisateur.
+- Odoo doit être accessible en **HTTPS** avec un certificat valide, sinon Word refuse
+  souvent d'enregistrer. Renseigner l'adresse dans Paramètres > « URL d'Odoo pour Microsoft Word »
+  si elle diffère de `web.base.url`.
+- Le lien ouvert par Word contient un jeton personnel valable 10 h : Word ne demande pas de mot de passe.
+- Derrière Nginx, laisser passer les méthodes WebDAV vers `/word_dav/`
+  (OPTIONS, PROPFIND, LOCK, UNLOCK, PUT) et régler `client_max_body_size 100m;`.
 
 ## Mode Collabora Online (recommandé pour une fidélité totale)
 
@@ -65,13 +78,23 @@ Points importants :
   déterminable automatiquement (une seule base, ou `--db-filter`).
 - Si Odoo est derrière un proxy, ne pas bloquer `/wopi/` et autoriser des corps de
   requête assez gros (`client_max_body_size 100m;` sous Nginx).
-- OnlyOffice Docs fonctionne aussi s'il est démarré avec `WOPI_ENABLED=true`.
+- **OnlyOffice Docs** (interface très proche de Word, dans le navigateur) fonctionne aussi :
+  ```yaml
+  onlyoffice:
+    image: onlyoffice/documentserver:latest
+    ports: ["8080:80"]
+    environment:
+      - WOPI_ENABLED=true
+      - JWT_ENABLED=false
+  ```
+  puis URL du serveur : `https://onlyoffice.mondomaine.com`.
 
 ## Structure
 
 ```
 documents_word_editor/
 ├── controllers/main.py           # page éditeur WOPI, protocole WOPI, téléchargement des versions
+├── controllers/webdav.py         # « Ouvrir dans Word » (WebDAV pour Microsoft Word)
 ├── data/                         # cron de purge des jetons, actions serveur « Actions »
 ├── models/
 │   ├── documents_document.py     # extension de documents.document (édition, écriture, versions)

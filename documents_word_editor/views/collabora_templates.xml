@@ -45,4 +45,50 @@
             </body>
         </html>
     </template>
+
+    <template id="open_in_word_page" name="Ouvrir dans Microsoft Word">
+        &lt;!DOCTYPE html&gt;
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <title t-esc="doc_name"/>
+                <style>
+                    body { font-family: Segoe UI, Arial, sans-serif; background: #f3f2f1; margin: 0;
+                           display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+                    .card { background: #fff; padding: 32px 40px; border-radius: 8px; max-width: 560px;
+                            box-shadow: 0 2px 12px rgba(0,0,0,.12); text-align: center; }
+                    .logo { width: 56px; height: 56px; border-radius: 8px; background: #185ABD; color: #fff;
+                            font: bold 32px Segoe UI, Arial; line-height: 56px; margin: 0 auto 16px; }
+                    h1 { font-size: 20px; margin: 0 0 8px; }
+                    p { color: #555; font-size: 14px; line-height: 1.5; }
+                    .btn { display: inline-block; margin: 8px 4px; padding: 10px 20px; border-radius: 4px;
+                           text-decoration: none; font-size: 14px; }
+                    .primary { background: #185ABD; color: #fff; }
+                    .secondary { background: #e1dfdd; color: #222; }
+                    .warn { background: #fff4ce; color: #5c4400; padding: 10px; border-radius: 4px; font-size: 13px; }
+                </style>
+            </head>
+            <body>
+                <div class="card">
+                    <div class="logo">W</div>
+                    <h1>Ouverture dans Microsoft Word…</h1>
+                    <p><strong t-esc="doc_name"/></p>
+                    <p t-if="can_write">Modifiez le document dans Word puis faites <strong>Enregistrer</strong> (Ctrl+S) :
+                        le fichier est mis à jour directement dans Odoo, et l'ancienne version est gardée dans l'historique.</p>
+                    <p t-else="">Vous n'avez que le droit de lecture : le document s'ouvre en lecture seule.</p>
+                    <p t-if="not is_https" class="warn">Odoo n'est pas en HTTPS : Word peut refuser d'enregistrer.
+                        Configurez une adresse HTTPS dans les paramètres de l'éditeur Word.</p>
+                    <a id="open_word" class="btn primary" t-att-href="word_url">Ouvrir dans Word</a>
+                    <a class="btn secondary" t-att-href="back_url">Retour à Odoo</a>
+                    <p style="font-size:12px">Si rien ne se passe, vérifiez que Microsoft Word est installé sur ce poste
+                        et autorisez l'ouverture de l'application si le navigateur le demande.</p>
+                </div>
+                <script>
+                    window.setTimeout(function () {
+                        window.location.href = document.getElementById('open_word').getAttribute('href');
+                    }, 300);
+                </script>
+            </body>
+        </html>
+    </template>
 </odoo>

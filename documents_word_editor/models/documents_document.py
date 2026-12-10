@@ -151,6 +151,16 @@ class DocumentsDocument(models.Model):
             'target': 'current',
         }
 
+    def action_open_in_word(self):
+        """Ouvre le fichier dans Microsoft Word installé sur le poste."""
+        self.ensure_one()
+        self._word_check_editable()
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/documents_word_editor/open_in_word/%s' % self.id,
+            'target': 'self',
+        }
+
     def action_word_history(self):
         self.ensure_one()
         self._word_check_editable()

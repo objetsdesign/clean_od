@@ -31,6 +31,11 @@ class ResConfigSettings(models.TransientModel):
         config_parameter='documents_word_editor.wopi_host_url',
         help="Laisser vide pour utiliser web.base.url. Exemple en Docker : http://odoo:8069",
     )
+    word_editor_dav_base_url = fields.Char(
+        string="URL d'Odoo pour Microsoft Word",
+        config_parameter='documents_word_editor.dav_base_url',
+        help="Adresse HTTPS d'Odoo vue depuis les postes. Laisser vide pour utiliser web.base.url.",
+    )
     word_editor_soffice_path = fields.Char(
         string='Chemin de LibreOffice (soffice)',
         config_parameter='documents_word_editor.soffice_path',

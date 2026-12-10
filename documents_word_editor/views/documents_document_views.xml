@@ -19,7 +19,9 @@
                 <field name="word_last_modified" optional="show"/>
                 <field name="write_date" optional="hide"/>
                 <field name="word_version_count" string="Versions" optional="show"/>
-                <button name="action_edit_word" type="object" string="Éditer" icon="fa-pencil"
+                <button name="action_open_in_word" type="object" string="Ouvrir dans Word" icon="fa-file-word-o"
+                        class="btn-link" invisible="not is_word_document"/>
+                <button name="action_edit_word" type="object" string="Éditer en ligne" icon="fa-pencil"
                         class="btn-link" invisible="not is_word_document"/>
                 <button name="action_word_history" type="object" string="Versions" icon="fa-history"
                         class="btn-link" invisible="not is_word_document"/>
@@ -36,8 +38,10 @@
         <field name="arch" type="xml">
             <form string="Document Word" create="0">
                 <header>
-                    <button name="action_edit_word" type="object" string="Éditer le document"
-                            class="btn-primary" icon="fa-pencil" invisible="not is_word_document"/>
+                    <button name="action_open_in_word" type="object" string="Ouvrir dans Word"
+                            class="btn-primary" icon="fa-file-word-o" invisible="not is_word_document"/>
+                    <button name="action_edit_word" type="object" string="Éditer en ligne"
+                            class="btn-secondary" icon="fa-pencil" invisible="not is_word_document"/>
                     <button name="action_word_download" type="object" string="Télécharger" icon="fa-download"/>
                 </header>
                 <sheet>

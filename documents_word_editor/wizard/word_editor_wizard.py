@@ -78,6 +78,9 @@ class DocumentsWordEditor(models.TransientModel):
     def action_download(self):
         return self.document_id.action_word_download()
 
+    def action_open_in_word(self):
+        return self.document_id.action_open_in_word()
+
     def action_history(self):
         return self.document_id.action_word_history()
 

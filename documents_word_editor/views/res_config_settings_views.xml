@@ -28,6 +28,12 @@
                             </div>
                         </setting>
                     </block>
+                    <block title="Microsoft Word (poste de travail)" name="word_editor_msword">
+                        <setting string="Ouvrir dans Microsoft Word"
+                                 help="Le bouton « Ouvrir dans Word » lance Word sur le poste ; l'enregistrement dans Word met à jour le fichier dans Odoo. Odoo doit être accessible en HTTPS.">
+                            <field name="word_editor_dav_base_url" placeholder="https://odoo.mondomaine.com"/>
+                        </setting>
+                    </block>
                     <block title="Conversion et versions" name="word_editor_conversion">
                         <setting string="LibreOffice" help="Utilisé pour générer les .docx depuis l'éditeur intégré.">
                             <field name="word_editor_soffice_path" placeholder="Détection automatique"/>

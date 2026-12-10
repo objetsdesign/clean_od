@@ -24,6 +24,7 @@ class DocumentsWordHistoryLine(models.TransientModel):
     origin = fields.Selection([
         ('internal', 'Éditeur intégré'),
         ('wopi', 'Collabora / OnlyOffice'),
+        ('word', 'Microsoft Word'),
         ('restore', 'Restauration'),
     ], string='Origine')
     file_size = fields.Integer(string='Taille (octets)')

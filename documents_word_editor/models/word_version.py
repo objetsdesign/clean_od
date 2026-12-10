@@ -25,6 +25,7 @@ class DocumentsWordVersion(models.Model):
     origin = fields.Selection([
         ('internal', 'Éditeur intégré'),
         ('wopi', 'Collabora / OnlyOffice'),
+        ('word', 'Microsoft Word'),
         ('restore', 'Restauration'),
     ], string='Origine', default='internal')
 
