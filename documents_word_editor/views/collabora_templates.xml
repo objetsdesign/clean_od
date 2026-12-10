@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="wopi_editor_page" name="Éditeur Word (WOPI)">
+        &lt;!DOCTYPE html&gt;
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title t-esc="doc_name"/>
+                <style>
+                    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: sans-serif; }
+                    #word_bar { height: 36px; display: flex; align-items: center; gap: 12px; padding: 0 12px;
+                                background: #714B67; color: #fff; font-size: 14px; }
+                    #word_bar a { color: #fff; text-decoration: none; font-weight: bold; }
+                    #office_frame { width: 100%; height: calc(100% - 36px); border: 0; display: block; }
+                </style>
+            </head>
+            <body>
+                <div id="word_bar">
+                    <a id="word_back" t-att-href="back_url">&#8592; Retour à Odoo</a>
+                    <span t-esc="doc_name"/>
+                </div>
+                <form id="office_form" name="office_form" target="office_frame"
+                      t-att-action="action_url" method="post">
+                    <input name="access_token" type="hidden" t-att-value="access_token"/>
+                    <input name="access_token_ttl" type="hidden" t-att-value="access_token_ttl"/>
+                </form>
+                <iframe id="office_frame" name="office_frame" title="Éditeur Word"
+                        allow="clipboard-read *; clipboard-write *; fullscreen"
+                        allowfullscreen="true"/>
+                <script>
+                    (function () {
+                        var backUrl = document.getElementById('word_back').getAttribute('href');
+                        document.getElementById('office_form').submit();
+                        window.addEventListener('message', function (event) {
+                            var msg = event.data;
+                            try { if (typeof msg === 'string') { msg = JSON.parse(msg); } } catch (e) { return; }
+                            if (!msg) { return; }
+                            if (msg.MessageId === 'UI_Close' || msg.MessageId === 'close') {
+                                window.location.href = backUrl;
+                            }
+                        });
+                    })();
+                </script>
+            </body>
+        </html>
+    </template>
+</odoo>

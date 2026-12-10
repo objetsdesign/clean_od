@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_word_wopi_token_gc" model="ir.cron">
+        <field name="name">Documents Word : purge des jetons WOPI expirés</field>
+        <field name="model_id" ref="model_documents_word_wopi_token"/>
+        <field name="state">code</field>
+        <field name="code">model._gc_expired_tokens()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

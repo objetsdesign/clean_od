@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="documents_word_history_view_form" model="ir.ui.view">
+        <field name="name">documents.word.history.form</field>
+        <field name="model">documents.word.history</field>
+        <field name="arch" type="xml">
+            <form string="Versions">
+                <field name="document_id" invisible="1"/>
+                <h3><field name="name" readonly="1"/></h3>
+                <p class="text-muted">
+                    Une copie est conservée avant chaque enregistrement. Restaurer une version
+                    conserve aussi la version actuelle dans l'historique.
+                </p>
+                <field name="line_ids" readonly="1" nolabel="1">
+                    <list create="0" delete="0" no_open="1">
+                        <field name="version_ref" column_invisible="1"/>
+                        <field name="version_date"/>
+                        <field name="user_name"/>
+                        <field name="origin"/>
+                        <field name="note"/>
+                        <field name="file_size"/>
+                        <button name="action_download" type="object" icon="fa-download" title="Télécharger"/>
+                        <button name="action_restore" type="object" icon="fa-undo" title="Restaurer"
+                                confirm="Restaurer cette version ? La version actuelle sera conservée dans l'historique."/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

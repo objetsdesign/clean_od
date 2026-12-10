@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vues dédiées (priorité haute : ne remplacent pas les vues standard de Documents) -->
+    <record id="documents_word_view_list" model="ir.ui.view">
+        <field name="name">documents.document.word.list</field>
+        <field name="model">documents.document</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Documents Word" create="0" delete="0" edit="0">
+                <header>
+                    <button name="%(documents_word_editor.action_word_new)d" type="action"
+                            string="Nouveau document Word" class="btn-primary" display="always"/>
+                </header>
+                <field name="is_word_document" column_invisible="1"/>
+                <field name="name"/>
+                <field name="folder_id" optional="show"/>
+                <field name="owner_id" optional="show" widget="many2one_avatar_user"/>
+                <field name="word_last_editor_id" optional="show" widget="many2one_avatar_user"/>
+                <field name="word_last_modified" optional="show"/>
+                <field name="write_date" optional="hide"/>
+                <field name="word_version_count" string="Versions" optional="show"/>
+                <button name="action_edit_word" type="object" string="Éditer" icon="fa-pencil"
+                        class="btn-link" invisible="not is_word_document"/>
+                <button name="action_word_history" type="object" string="Versions" icon="fa-history"
+                        class="btn-link" invisible="not is_word_document"/>
+                <button name="action_word_download" type="object" string="Télécharger" icon="fa-download"
+                        class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="documents_word_view_form" model="ir.ui.view">
+        <field name="name">documents.document.word.form</field>
+        <field name="model">documents.document</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Document Word" create="0">
+                <header>
+                    <button name="action_edit_word" type="object" string="Éditer le document"
+                            class="btn-primary" icon="fa-pencil" invisible="not is_word_document"/>
+                    <button name="action_word_download" type="object" string="Télécharger" icon="fa-download"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_word_history" type="object" class="oe_stat_button"
+                                icon="fa-history" invisible="not is_word_document">
+                            <field name="word_version_count" widget="statinfo" string="Versions"/>
+                        </button>
+                    </div>
+                    <field name="is_word_document" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="folder_id"/>
+                            <field name="owner_id"/>
+                        </group>
+                        <group>
+                            <field name="word_last_editor_id"/>
+                            <field name="word_last_modified"/>
+                            <field name="mimetype" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="documents_word_view_search" model="ir.ui.view">
+        <field name="name">documents.document.word.search</field>
+        <field name="model">documents.document</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search string="Documents Word">
+                <field name="name"/>
+                <field name="folder_id"/>
+                <field name="owner_id"/>
+                <filter name="my_docs" string="Mes documents" domain="[('owner_id', '=', uid)]"/>
+                <filter name="edited" string="Édités dans Odoo" domain="[('word_last_modified', '!=', False)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_folder" string="Dossier" context="{'group_by': 'folder_id'}"/>
+                    <filter name="group_owner" string="Propriétaire" context="{'group_by': 'owner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_word_documents" model="ir.actions.act_window">
+        <field name="name">Documents Word</field>
+        <field name="res_model">documents.document</field>
+        <field name="path">word-documents</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type', '=', 'binary'), '|',
+            ('mimetype', '=', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+            ('name', '=ilike', '%.docx')]</field>
+        <field name="search_view_id" ref="documents_word_view_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('documents_word_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('documents_word_view_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun document Word pour le moment</p>
+            <p>Créez un document avec « Nouveau document Word » ou importez des fichiers .docx dans Documents.</p>
+        </field>
+    </record>
+</odoo>

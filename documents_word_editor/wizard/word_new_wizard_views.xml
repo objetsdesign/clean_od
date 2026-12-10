@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="documents_word_new_view_form" model="ir.ui.view">
+        <field name="name">documents.word.new.form</field>
+        <field name="model">documents.word.new</field>
+        <field name="arch" type="xml">
+            <form string="Nouveau document Word">
+                <group>
+                    <field name="name"/>
+                    <field name="folder_id" options="{'no_create': True}"/>
+                    <field name="open_editor"/>
+                </group>
+                <footer>
+                    <button name="action_create" type="object" string="Créer" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_word_new" model="ir.actions.act_window">
+        <field name="name">Nouveau document Word</field>
+        <field name="res_model">documents.word.new</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

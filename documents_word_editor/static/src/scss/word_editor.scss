@@ -1,0 +1,41 @@
+// Présentation « page Word » dans l'éditeur intégré
+.o_word_editor_form {
+    .o_form_sheet_bg > .o_form_sheet {
+        max-width: 1200px;
+    }
+
+    .o_word_page {
+        background: #f3f3f3;
+        padding: 24px 0;
+        border-radius: 4px;
+
+        .o_field_html {
+            display: block;
+            width: 21cm;
+            max-width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .odoo-editor-editable,
+        .note-editable {
+            min-height: 29.7cm;
+            padding: 2cm 2cm;
+            font-family: Calibri, Arial, sans-serif;
+            font-size: 11pt;
+            color: #000000;
+
+            table {
+                border-collapse: collapse;
+                td, th {
+                    border: 1px solid #999999;
+                    padding: 4px;
+                }
+            }
+            img {
+                max-width: 100%;
+            }
+        }
+    }
+}

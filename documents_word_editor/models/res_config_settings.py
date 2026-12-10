@@ -1,0 +1,99 @@
+# -*- coding: utf-8 -*-
+import logging
+import re
+
+import requests
+from lxml import etree
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+
+from ..utils import docx_converter
+
+_logger = logging.getLogger(__name__)
+
+
+class ResConfigSettings(models.TransientModel):
+    _inherit = 'res.config.settings'
+
+    word_editor_mode = fields.Selection([
+        ('internal', 'Éditeur intégré (conversion HTML sur le serveur)'),
+        ('wopi', 'Collabora Online / OnlyOffice Docs (WOPI)'),
+    ], string="Moteur d'édition Word", default='internal',
+        config_parameter='documents_word_editor.mode')
+    word_editor_wopi_url = fields.Char(
+        string='URL du serveur Collabora / OnlyOffice',
+        config_parameter='documents_word_editor.wopi_url',
+        help='Exemple : https://collabora.mondomaine.com',
+    )
+    word_editor_wopi_host_url = fields.Char(
+        string="URL d'Odoo vue par le serveur WOPI",
+        config_parameter='documents_word_editor.wopi_host_url',
+        help="Laisser vide pour utiliser web.base.url. Exemple en Docker : http://odoo:8069",
+    )
+    word_editor_soffice_path = fields.Char(
+        string='Chemin de LibreOffice (soffice)',
+        config_parameter='documents_word_editor.soffice_path',
+        help='Laisser vide pour une détection automatique.',
+    )
+    word_editor_max_versions = fields.Integer(
+        string='Nombre de versions conservées', default=20,
+        config_parameter='documents_word_editor.max_versions',
+        help='0 = illimité',
+    )
+    word_editor_status = fields.Char(string='Convertisseurs détectés', compute='_compute_word_editor_status')
+
+    @api.depends('word_editor_soffice_path')
+    def _compute_word_editor_status(self):
+        for rec in self:
+            status = docx_converter.backends_status(rec.word_editor_soffice_path or None)
+            parts = [
+                'mammoth : %s' % ('oui' if status['mammoth'] else 'non'),
+                'htmldocx : %s' % ('oui' if status['htmldocx'] else 'non'),
+                'LibreOffice : %s' % (status['libreoffice'] or 'non trouvé'),
+            ]
+            rec.word_editor_status = ' | '.join(parts)
+
+    # ------------------------------------------------------------------
+    # WOPI discovery
+    # ------------------------------------------------------------------
+    @api.model
+    def _word_wopi_action_url(self, ext='docx', action='edit', base_url=None):
+        """Lit /hosting/discovery et retourne l'urlsrc de l'action demandée."""
+        base_url = (base_url or self.env['ir.config_parameter'].sudo().get_param(
+            'documents_word_editor.wopi_url') or '').rstrip('/')
+        if not base_url:
+            raise UserError(_("L'URL du serveur Collabora / OnlyOffice n'est pas configurée."))
+        try:
+            response = requests.get('%s/hosting/discovery' % base_url, timeout=10)
+            response.raise_for_status()
+            root = etree.fromstring(response.content)
+        except Exception as exc:
+            raise UserError(_("Impossible de joindre le serveur WOPI (%s) : %s", base_url, exc)) from exc
+
+        found = {}
+        for element in root.iter('action'):
+            if element.get('ext') == ext and element.get('urlsrc'):
+                found.setdefault(element.get('name'), element.get('urlsrc'))
+        urlsrc = found.get(action) or found.get('edit') or found.get('view')
+        if not urlsrc:
+            raise UserError(_("Le serveur WOPI ne déclare aucune action pour l'extension .%s.", ext))
+        # Supprime les paramètres optionnels <xxx=YYY&>
+        urlsrc = re.sub(r'<[^>]*>', '', urlsrc)
+        if not urlsrc.endswith(('?', '&')):
+            urlsrc += '&' if '?' in urlsrc else '?'
+        return urlsrc
+
+    def action_word_test_wopi(self):
+        self.ensure_one()
+        url = self._word_wopi_action_url(base_url=self.word_editor_wopi_url)
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Connexion réussie'),
+                'message': _('Éditeur trouvé : %s', url),
+                'type': 'success',
+                'sticky': False,
+            },
+        }

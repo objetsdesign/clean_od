@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_word_editor" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.documents.word.editor</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Éditeur Word" string="Éditeur Word" name="documents_word_editor">
+                    <block title="Moteur d'édition" name="word_editor_engine">
+                        <setting string="Moteur d'édition Word"
+                                 help="Éditeur intégré : aucun service externe, mise en forme simplifiée. Collabora / OnlyOffice : édition Word complète et fidèle.">
+                            <field name="word_editor_mode" widget="radio"/>
+                        </setting>
+                        <setting string="Serveur Collabora / OnlyOffice" invisible="word_editor_mode != 'wopi'"
+                                 help="Le serveur doit pouvoir joindre Odoo sur /wopi/files/…">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="word_editor_wopi_url" class="col-lg-4 o_light_label"/>
+                                    <field name="word_editor_wopi_url" placeholder="https://collabora.mondomaine.com"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="word_editor_wopi_host_url" class="col-lg-4 o_light_label"/>
+                                    <field name="word_editor_wopi_host_url" placeholder="http://odoo:8069"/>
+                                </div>
+                                <button name="action_word_test_wopi" type="object" string="Tester la connexion"
+                                        icon="fa-plug" class="btn-link mt8"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Conversion et versions" name="word_editor_conversion">
+                        <setting string="LibreOffice" help="Utilisé pour générer les .docx depuis l'éditeur intégré.">
+                            <field name="word_editor_soffice_path" placeholder="Détection automatique"/>
+                            <div class="text-muted mt8">
+                                <field name="word_editor_status" readonly="1"/>
+                            </div>
+                        </setting>
+                        <setting string="Historique des versions" help="Nombre de versions conservées par document (0 = illimité).">
+                            <field name="word_editor_max_versions"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_word_editor_settings" model="ir.actions.act_window">
+        <field name="name">Paramètres de l'éditeur Word</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'documents_word_editor', 'bin_size': False}</field>
+    </record>
+</odoo>

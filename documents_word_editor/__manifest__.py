@@ -1,0 +1,42 @@
+# -*- coding: utf-8 -*-
+{
+    'name': 'Documents - Éditeur Word',
+    'version': '18.0.1.0.0',
+    'summary': "Créer, éditer et versionner les fichiers Word (.docx) du module Documents directement sur le serveur",
+    'description': """
+Éditeur Word pour Odoo Documents
+================================
+* Édition des fichiers .docx directement depuis Odoo, sans téléchargement.
+* Éditeur intégré (HTML) : conversion DOCX <-> HTML sur le serveur
+  (mammoth / LibreOffice headless / htmldocx).
+* Ou serveur WOPI (Collabora Online ou OnlyOffice Docs) : édition Word
+  complète, fidèle à la mise en forme, dans le navigateur.
+* Création de nouveaux documents Word vierges dans un dossier.
+* Historique des versions avec téléchargement et restauration.
+* Paramétrage dans Configuration > Paramètres > Éditeur Word.
+""",
+    'author': 'Custom',
+    'category': 'Productivity/Documents',
+    'license': 'LGPL-3',
+    'depends': ['documents'],
+    'data': [
+        'security/ir.model.access.csv',
+        'data/ir_cron.xml',
+        'data/server_actions.xml',
+        'views/collabora_templates.xml',
+        'wizard/word_editor_wizard_views.xml',
+        'wizard/word_new_wizard_views.xml',
+        'wizard/word_history_wizard_views.xml',
+        'views/documents_document_views.xml',
+        'views/res_config_settings_views.xml',
+        'views/menus.xml',
+    ],
+    'assets': {
+        'web.assets_backend': [
+            'documents_word_editor/static/src/scss/word_editor.scss',
+        ],
+    },
+    'installable': True,
+    'application': False,
+    'auto_install': False,
+}

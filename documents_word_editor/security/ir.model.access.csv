@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_documents_word_version_admin,documents.word.version admin,model_documents_word_version,base.group_system,1,1,1,1
+access_documents_word_wopi_token_admin,documents.word.wopi.token admin,model_documents_word_wopi_token,base.group_system,1,0,0,1
+access_documents_word_editor_user,documents.word.editor user,model_documents_word_editor,base.group_user,1,1,1,1
+access_documents_word_new_user,documents.word.new user,model_documents_word_new,base.group_user,1,1,1,1
+access_documents_word_history_user,documents.word.history user,model_documents_word_history,base.group_user,1,1,1,1
+access_documents_word_history_line_user,documents.word.history.line user,model_documents_word_history_line,base.group_user,1,1,1,1
