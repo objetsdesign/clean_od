@@ -56,6 +56,9 @@ du module **Documents** directement sur le serveur Odoo, sans téléchargement.
   un dossier servi en HTTP (par exemple par Nginx), puis indiquez dans
   *Paramètres > Moteur DOCX* l'URL du dossier qui contient `dist-cdn/`.
 - La télémétrie de SuperDoc est désactivée.
+- Si un fichier ne s'ouvre pas tel quel (ancien .doc renommé en .docx, .docx non standard), il est
+  automatiquement réparé sur le serveur par LibreOffice puis rouvert. **Installez LibreOffice sur le
+  serveur** : `sudo apt install libreoffice-writer --no-install-recommends`.
 - Pour un usage commercial hors AGPL, SuperDoc vend des licences : https://www.superdoc.dev
 
 ## Ouvrir dans Microsoft Word (poste de travail)

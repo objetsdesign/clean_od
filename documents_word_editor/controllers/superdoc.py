@@ -10,6 +10,7 @@ from odoo import http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 
+from ..utils import docx_converter
 from ..utils.docx_converter import DOCX_MIMETYPE
 
 _logger = logging.getLogger(__name__)
@@ -46,6 +47,15 @@ class WordSuperDocController(http.Controller):
         if not document:
             raise request.not_found()
         raw = document._word_get_raw()
+        if kw.get('repair') == '1':
+            fmt = docx_converter.detect_format(raw)
+            _logger.info('Éditeur Word : réparation de %s (format détecté : %s, %s octets)',
+                         document.name, fmt, len(raw))
+            try:
+                raw = docx_converter.repair_docx(raw, document._word_soffice_path())
+            except Exception as exc:
+                _logger.warning('Éditeur Word : réparation impossible pour %s : %s', document.name, exc)
+                return request.make_json_response({'error': str(exc), 'format': fmt}, status=422)
         return request.make_response(raw, headers=[
             ('Content-Type', DOCX_MIMETYPE),
             ('Content-Length', str(len(raw))),

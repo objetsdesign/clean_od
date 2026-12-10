@@ -144,29 +144,86 @@
         return;
     }
 
-    fetch(cfg.fileUrl, { credentials: "same-origin" })
-        .then(function (response) {
-            if (!response.ok) { throw new Error("HTTP " + response.status); }
-            return response.blob();
-        })
-        .then(function (blob) {
-            var file = new File([blob], cfg.docName || "document.docx", {
-                type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    var repairTried = false;
+    var opened = false;
+
+    function resetEditor() {
+        try { if (superdoc && superdoc.destroy) { superdoc.destroy(); } } catch (e) { /* ignore */ }
+        superdoc = null;
+        var wrap = document.getElementById("wd_editor_wrap");
+        var fresh = document.createElement("div");
+        fresh.id = "wd_editor";
+        wrap.replaceChildren(fresh);
+        document.getElementById("wd_toolbar").replaceChildren();
+    }
+
+    function onOpenFailure(reason) {
+        if (opened) {
+            console.error("Éditeur Word :", reason);
+            return;
+        }
+        console.error("Éditeur Word – ouverture impossible :", reason);
+        if (!repairTried) {
+            repairTried = true;
+            setStatus("Le fichier ne s'ouvre pas tel quel, réparation sur le serveur…");
+            resetEditor();
+            openDocument(cfg.fileUrl + "?repair=1");
+            return;
+        }
+        resetEditor();
+        showError("Ce document ne peut pas être ouvert dans l'éditeur. " +
+                  "Raison : " + (reason && reason.message ? reason.message : String(reason || "inconnue")) +
+                  ". Utilisez « Télécharger » pour l'ouvrir sur votre poste.");
+    }
+
+    function openDocument(url) {
+        fetch(url, { credentials: "same-origin" })
+            .then(function (response) {
+                if (!response.ok) {
+                    return response.text().then(function (text) {
+                        var msg = "HTTP " + response.status;
+                        try { msg = JSON.parse(text).error || msg; } catch (e) { /* texte brut */ }
+                        throw new Error(msg);
+                    });
+                }
+                return response.blob();
+            })
+            .then(function (blob) {
+                if (!blob.size) { throw new Error("fichier vide"); }
+                var file = new File([blob], cfg.docName || "document.docx", {
+                    type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                });
+                superdoc = new SuperDocClass({
+                    selector: "#wd_editor",
+                    document: file,
+                    documentMode: canWrite ? "editing" : "viewing",
+                    user: { name: cfg.userName || "Utilisateur", email: cfg.userEmail || "" },
+                    ui: { toolbar: { container: "#wd_toolbar" } },
+                    telemetry: { enabled: false },
+                    onReady: function () {
+                        opened = true;
+                        setStatus(canWrite ? (repairTried ? "Fichier réparé – enregistrement automatique dans Odoo"
+                                                          : "Enregistrement automatique dans Odoo")
+                                           : "Lecture seule");
+                        if (repairTried && canWrite) { markDirty(); }
+                    },
+                    onEditorUpdate: function () { if (opened) { markDirty(); } },
+                    onException: function (payload) {
+                        onOpenFailure(payload && (payload.error || payload));
+                    },
+                    onContentError: function (payload) {
+                        onOpenFailure(payload && (payload.error || payload));
+                    },
+                });
+                window.wdSuperDoc = superdoc;
+            })
+            .catch(function (err) {
+                if (!repairTried) { onOpenFailure(err); return; }
+                showError("Ce document ne peut pas être ouvert : le fichier est endommagé ou n'est pas un " +
+                          "vrai document Word. Essayez « Télécharger » pour l'ouvrir sur votre poste. " +
+                          "(Détail : " + err.message + ")");
             });
-            superdoc = new SuperDocClass({
-                selector: "#wd_editor",
-                document: file,
-                documentMode: canWrite ? "editing" : "viewing",
-                user: { name: cfg.userName || "Utilisateur", email: cfg.userEmail || "" },
-                ui: { toolbar: { container: "#wd_toolbar" } },
-                telemetry: { enabled: false },
-                onReady: function () {
-                    setStatus(canWrite ? "Enregistrement automatique dans Odoo" : "Lecture seule");
-                },
-            });
-            window.wdSuperDoc = superdoc;
-        })
-        .catch(function (err) {
-            showError("Impossible d'ouvrir le document : " + err.message);
-        });
+    }
+
+    openDocument(cfg.fileUrl);
 })();

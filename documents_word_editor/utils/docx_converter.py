@@ -202,6 +202,37 @@ def html_to_docx(body_html, soffice_path=None, title='Document'):
     )
 
 
+def detect_format(data):
+    """Devine le vrai format d'un fichier « Word » d'après ses premiers octets."""
+    head = (data or b'')[:8]
+    if head.startswith(b'PK'):
+        return 'docx'
+    if head.startswith(b'\xd0\xcf\x11\xe0'):
+        return 'doc'          # ancien Word 97-2003 (ou docx chiffré par mot de passe)
+    if head.lstrip().startswith(b'{\\rtf'):
+        return 'rtf'
+    if head.lstrip()[:1] == b'<':
+        return 'html'         # « .doc » exporté en HTML par certains logiciels
+    return 'docx'
+
+
+def repair_docx(data, soffice_path=None):
+    """Réenregistre le fichier en .docx propre (LibreOffice, sinon python-docx)."""
+    if not data:
+        return blank_docx()
+    fmt = detect_format(data)
+    soffice = find_soffice(soffice_path)
+    if soffice:
+        return _soffice_convert(soffice, data, fmt, 'docx:MS Word 2007 XML')
+    if fmt == 'docx' and python_docx:
+        document = python_docx.Document(io.BytesIO(data))
+        buf = io.BytesIO()
+        document.save(buf)
+        return buf.getvalue()
+    raise ConversionError(
+        "Ce fichier (%s) ne peut pas être réparé : installez LibreOffice sur le serveur." % fmt)
+
+
 def blank_docx():
     """Fichier .docx vierge minimal (sans dépendance externe)."""
     content_types = (

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Documents - Éditeur Word',
-    'version': '18.0.3.0.0',
+    'version': '18.0.3.1.0',
     'summary': "Créer, éditer et versionner les fichiers Word (.docx) du module Documents directement sur le serveur",
     'description': """
 Éditeur Word pour Odoo Documents
