@@ -123,7 +123,13 @@ class DocumentsDocument(models.Model):
         """Ouvre le document dans l'éditeur configuré."""
         self.ensure_one()
         self._word_check_editable()
-        mode = self._word_param('mode', 'internal')
+        mode = self._word_param('mode', 'superdoc')
+        if mode == 'superdoc':
+            return {
+                'type': 'ir.actions.act_url',
+                'url': '/documents_word_editor/word/%s' % self.id,
+                'target': 'self',
+            }
         if mode == 'wopi':
             return {
                 'type': 'ir.actions.act_url',

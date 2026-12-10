@@ -1,12 +1,17 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Documents - Éditeur Word',
-    'version': '18.0.1.2.0',
+    'version': '18.0.2.0.0',
     'summary': "Créer, éditer et versionner les fichiers Word (.docx) du module Documents directement sur le serveur",
     'description': """
 Éditeur Word pour Odoo Documents
 ================================
 * Édition des fichiers .docx directement depuis Odoo, sans téléchargement.
+* Éditeur Word dans le navigateur (SuperDoc, AGPL-3.0) : le .docx est ouvert
+  tel quel dans Odoo, avec une barre d'outils type Word, sans serveur externe.
+  Le moteur DOCX de SuperDoc (propriétaire, gratuit pour un usage conforme à
+  l'AGPL) n'est pas inclus : il est chargé depuis cdn.jsdelivr.net ou depuis
+  l'URL configurée.
 * Bouton « Ouvrir dans Word » : ouvre le fichier dans Microsoft Word installé
   sur le poste ; Ctrl+S enregistre directement dans Odoo (WebDAV).
 * Éditeur intégré (HTML) : conversion DOCX <-> HTML sur le serveur
@@ -26,6 +31,7 @@
         'data/ir_cron.xml',
         'data/server_actions.xml',
         'views/collabora_templates.xml',
+        'views/superdoc_templates.xml',
         'wizard/word_editor_wizard_views.xml',
         'wizard/word_new_wizard_views.xml',
         'wizard/word_history_wizard_views.xml',

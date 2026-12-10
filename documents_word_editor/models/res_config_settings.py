@@ -17,9 +17,10 @@ class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     word_editor_mode = fields.Selection([
-        ('internal', 'Éditeur intégré (conversion HTML sur le serveur)'),
+        ('superdoc', 'Éditeur Word dans Odoo (recommandé, aucune installation)'),
+        ('internal', 'Éditeur simplifié (conversion HTML sur le serveur)'),
         ('wopi', 'Collabora Online / OnlyOffice Docs (WOPI)'),
-    ], string="Moteur d'édition Word", default='internal',
+    ], string="Moteur d'édition Word", default='superdoc',
         config_parameter='documents_word_editor.mode')
     word_editor_wopi_url = fields.Char(
         string='URL du serveur Collabora / OnlyOffice',
@@ -35,6 +36,13 @@ class ResConfigSettings(models.TransientModel):
         string="URL d'Odoo pour Microsoft Word",
         config_parameter='documents_word_editor.dav_base_url',
         help="Adresse HTTPS d'Odoo vue depuis les postes. Laisser vide pour utiliser web.base.url.",
+    )
+    word_editor_engine_url = fields.Char(
+        string='URL du moteur DOCX (optionnel)',
+        config_parameter='documents_word_editor.engine_url',
+        help="Vide : les navigateurs chargent le moteur DOCX de SuperDoc depuis cdn.jsdelivr.net. "
+             "Pour l'héberger vous-même, indiquez l'URL du dossier contenant dist-cdn/ "
+             "du paquet @superdoc/docx-engine.",
     )
     word_editor_soffice_path = fields.Char(
         string='Chemin de LibreOffice (soffice)',

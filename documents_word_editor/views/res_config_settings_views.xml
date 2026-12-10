@@ -9,7 +9,7 @@
                 <app data-string="Éditeur Word" string="Éditeur Word" name="documents_word_editor">
                     <block title="Moteur d'édition" name="word_editor_engine">
                         <setting string="Moteur d'édition Word"
-                                 help="Éditeur intégré : aucun service externe, mise en forme simplifiée. Collabora / OnlyOffice : édition Word complète et fidèle.">
+                                 help="Éditeur Word dans Odoo : le .docx s'ouvre tel quel dans le navigateur, avec une barre d'outils type Word. Éditeur simplifié : conversion en HTML. Collabora / OnlyOffice : nécessite un serveur séparé.">
                             <field name="word_editor_mode" widget="radio"/>
                         </setting>
                         <setting string="Serveur Collabora / OnlyOffice" invisible="word_editor_mode != 'wopi'"
@@ -26,6 +26,12 @@
                                 <button name="action_word_test_wopi" type="object" string="Tester la connexion"
                                         icon="fa-plug" class="btn-link mt8"/>
                             </div>
+                        </setting>
+                    </block>
+                    <block title="Éditeur Word dans Odoo" name="word_editor_superdoc">
+                        <setting string="Moteur DOCX"
+                                 help="Laisser vide : les navigateurs téléchargent le moteur depuis cdn.jsdelivr.net (une fois, puis il reste en cache).">
+                            <field name="word_editor_engine_url" placeholder="https://cdn.jsdelivr.net/npm/@superdoc/docx-engine@0.38.0"/>
                         </setting>
                     </block>
                     <block title="Microsoft Word (poste de travail)" name="word_editor_msword">

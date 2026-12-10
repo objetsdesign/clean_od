@@ -77,8 +77,12 @@ class WordEditorController(http.Controller):
         if not document:
             return request.make_response('Not found', status=404)
         if request.httprequest.method == 'POST':
-            # LOCK / UNLOCK / PUT_RELATIVE... non pris en charge (SupportsLocks = False)
-            override = request.httprequest.headers.get('X-WOPI-Override', '')
+            headers = request.httprequest.headers
+            override = (headers.get('X-WOPI-Override') or '').upper()
+            lock = headers.get('X-WOPI-Lock') or headers.get('X-WOPI-OldLock') or ''
+            if override in ('LOCK', 'UNLOCK', 'REFRESH_LOCK', 'GET_LOCK'):
+                # Verrous acceptés sans contrôle : l'historique des versions protège les données.
+                return request.make_response('', headers=[('X-WOPI-Lock', lock)], status=200)
             _logger.debug('WOPI override non supporté : %s', override)
             return request.make_response('Not implemented', status=501)
 
@@ -98,7 +102,8 @@ class WordEditorController(http.Controller):
             'ReadOnly': not token.can_write,
             'UserCanNotWriteRelative': True,
             'SupportsUpdate': True,
-            'SupportsLocks': False,
+            'SupportsLocks': True,
+            'SupportsGetLock': True,
             'PostMessageOrigin': base_url,
             'HideSaveOption': False,
             'EnableOwnerTermination': False,

@@ -13,7 +13,11 @@ du module **Documents** directement sur le serveur Odoo, sans téléchargement.
 - **Ouvrir dans Word** : ouvre le fichier dans **Microsoft Word installé sur le poste**
   (interface Word habituelle). Ctrl+S dans Word enregistre directement dans Odoo, et
   l'ancienne version est gardée dans l'historique. Fonctionne avec Word 2016, 2019, 2021 et 365 sous Windows et Mac.
-- **Deux moteurs d'édition en ligne** (Paramètres > Éditeur Word) :
+- **Éditeur Word dans Odoo (par défaut)** : le bouton *Éditer en ligne* ouvre le .docx tel quel
+  dans Odoo, avec une barre d'outils type Word (polices, couleurs, listes, tableaux, images,
+  en-têtes, zoom…). Ctrl+S ou « Enregistrer » met à jour le fichier sur le serveur. Aucun
+  logiciel à installer, ni sur le serveur ni sur les postes.
+- **Autres moteurs d'édition en ligne** (Paramètres > Éditeur Word) :
   | Moteur | Avantages | Limites |
   |---|---|---|
   | Éditeur intégré (par défaut) | Aucun service externe, conversion DOCX <-> HTML sur le serveur | Mise en forme simplifiée (titres, gras, listes, tableaux, images). En-têtes, pieds de page et styles avancés ne sont pas conservés |
@@ -39,6 +43,20 @@ du module **Documents** directement sur le serveur Odoo, sans téléchargement.
    Le module dépend de `documents` (Odoo Enterprise).
 4. Régler le module dans **Documents > Word > Paramètres**. La ligne
    « Convertisseurs détectés » indique ce qui est disponible sur le serveur.
+
+## Éditeur Word dans Odoo (SuperDoc)
+
+- Basé sur [SuperDoc](https://github.com/superdoc/docx-editor) (AGPL-3.0), inclus dans
+  `static/lib/superdoc/` avec sa licence.
+- SuperDoc utilise un **moteur DOCX propriétaire** (`@superdoc/docx-engine`). Il est gratuit
+  pour un usage conforme à l'AGPL, mais sa licence interdit de le redistribuer : il n'est donc
+  **pas inclus** dans ce module. Par défaut, chaque navigateur le télécharge depuis
+  `cdn.jsdelivr.net` à la première ouverture (environ 23 Mo, puis gardé en cache). Les postes ont donc besoin d'un accès à Internet.
+- Pour l'héberger vous-même : `npm pack @superdoc/docx-engine@0.38.0`, décompressez-le dans
+  un dossier servi en HTTP (par exemple par Nginx), puis indiquez dans
+  *Paramètres > Moteur DOCX* l'URL du dossier qui contient `dist-cdn/`.
+- La télémétrie de SuperDoc est désactivée.
+- Pour un usage commercial hors AGPL, SuperDoc vend des licences : https://www.superdoc.dev
 
 ## Ouvrir dans Microsoft Word (poste de travail)
 

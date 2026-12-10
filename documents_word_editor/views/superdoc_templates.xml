@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="superdoc_editor_page" name="Éditeur Word (navigateur)">
+        &lt;!DOCTYPE html&gt;
+        <html lang="fr">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta t-if="engine_url" name="superdoc-engine-url" t-att-content="engine_url"/>
+                <title t-esc="doc_name"/>
+                <link rel="stylesheet" href="/documents_word_editor/static/lib/superdoc/superdoc.min.css"/>
+                <link rel="stylesheet" href="/documents_word_editor/static/src/css/superdoc_page.css"/>
+            </head>
+            <body>
+                <div id="wd_app"
+                     t-att-data-file-url="file_url"
+                     t-att-data-save-url="save_url"
+                     t-att-data-back-url="back_url"
+                     t-att-data-doc-name="doc_name"
+                     t-att-data-can-write="'1' if can_write else '0'"
+                     t-att-data-user-name="user_name"
+                     t-att-data-user-email="user_email">
+                    <header id="wd_header">
+                        <a id="wd_back" t-att-href="back_url" title="Retour à Odoo">&#8592;</a>
+                        <div id="wd_logo">W</div>
+                        <div id="wd_title">
+                            <div id="wd_name" t-esc="doc_name"/>
+                            <div id="wd_status">Chargement…</div>
+                        </div>
+                        <div id="wd_actions">
+                            <span t-if="not can_write" class="wd_badge">Lecture seule</span>
+                            <a class="wd_btn" t-att-href="download_url">Télécharger</a>
+                            <button t-if="can_write" id="wd_save" class="wd_btn wd_primary" disabled="disabled">
+                                Enregistrer
+                            </button>
+                        </div>
+                    </header>
+                    <div id="wd_toolbar"/>
+                    <div id="wd_editor_wrap"><div id="wd_editor"/></div>
+                </div>
+                <script src="/documents_word_editor/static/src/js/superdoc_config.js"/>
+                <script src="/documents_word_editor/static/lib/superdoc/superdoc.min.js"/>
+                <script src="/documents_word_editor/static/src/js/superdoc_page.js"/>
+            </body>
+        </html>
+    </template>
+</odoo>

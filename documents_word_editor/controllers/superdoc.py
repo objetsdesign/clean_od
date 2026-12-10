@@ -1,0 +1,67 @@
+# -*- coding: utf-8 -*-
+"""Éditeur Word dans le navigateur (SuperDoc), servi directement par Odoo.
+
+Le fichier .docx est ouvert tel quel dans la page (pas de conversion HTML)
+et renvoyé au serveur au format .docx à l'enregistrement.
+"""
+import logging
+
+from odoo import http
+from odoo.exceptions import AccessError, UserError
+from odoo.http import request
+
+from ..utils.docx_converter import DOCX_MIMETYPE
+
+_logger = logging.getLogger(__name__)
+
+
+class WordSuperDocController(http.Controller):
+
+    @http.route('/documents_word_editor/word/<int:document_id>', type='http', auth='user')
+    def word_page(self, document_id, **kw):
+        document = request.env['documents.document'].browse(document_id).exists()
+        if not document:
+            raise request.not_found()
+        document._word_check_editable()
+        can_write = document.has_access('write')
+        return request.render('documents_word_editor.superdoc_editor_page', {
+            'document': document,
+            'doc_name': document.name,
+            'can_write': can_write,
+            'file_url': '/documents_word_editor/word/%s/file' % document.id,
+            'save_url': '/documents_word_editor/word/%s/save?csrf_token=%s' % (
+                document.id, request.csrf_token()),
+            'download_url': '/web/content/%s?download=true' % document.attachment_id.id,
+            'back_url': '/odoo/word-documents',
+            'user_name': request.env.user.name,
+            'user_email': request.env.user.email or '',
+            'engine_url': request.env['ir.config_parameter'].sudo().get_param(
+                'documents_word_editor.engine_url') or '',
+        })
+
+    @http.route('/documents_word_editor/word/<int:document_id>/file', type='http', auth='user')
+    def word_file(self, document_id, **kw):
+        document = request.env['documents.document'].browse(document_id).exists()
+        if not document:
+            raise request.not_found()
+        raw = document._word_get_raw()
+        return request.make_response(raw, headers=[
+            ('Content-Type', DOCX_MIMETYPE),
+            ('Content-Length', str(len(raw))),
+            ('Cache-Control', 'no-store'),
+        ])
+
+    @http.route('/documents_word_editor/word/<int:document_id>/save', type='http', auth='user',
+                methods=['POST'], csrf=True)
+    def word_save(self, document_id, **kw):
+        document = request.env['documents.document'].browse(document_id).exists()
+        if not document:
+            return request.make_json_response({'ok': False, 'error': 'Document introuvable'}, status=404)
+        data = request.httprequest.get_data()
+        if not data or data[:2] != b'PK':
+            return request.make_json_response({'ok': False, 'error': 'Fichier .docx invalide'}, status=400)
+        try:
+            document._word_write_content(data, note='Éditeur Word (navigateur)', origin='internal')
+        except (AccessError, UserError) as exc:
+            return request.make_json_response({'ok': False, 'error': str(exc)}, status=403)
+        return request.make_json_response({'ok': True, 'size': len(data)})

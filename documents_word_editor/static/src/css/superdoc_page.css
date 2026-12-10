@@ -1,0 +1,20 @@
+html, body { margin: 0; height: 100%; background: #f3f2f1; font-family: "Segoe UI", Arial, sans-serif; }
+#wd_app { display: flex; flex-direction: column; height: 100vh; }
+#wd_header { display: flex; align-items: center; gap: 12px; padding: 6px 14px; background: #185abd; color: #fff; flex: 0 0 auto; }
+#wd_back { color: #fff; text-decoration: none; font-size: 22px; line-height: 1; padding: 2px 6px; border-radius: 4px; }
+#wd_back:hover { background: rgba(255, 255, 255, .15); }
+#wd_logo { width: 28px; height: 28px; border-radius: 4px; background: #fff; color: #185abd; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+#wd_title { flex: 1 1 auto; min-width: 0; }
+#wd_name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#wd_status { font-size: 12px; opacity: .85; }
+#wd_actions { display: flex; align-items: center; gap: 8px; }
+.wd_btn { border: 1px solid rgba(255, 255, 255, .6); background: transparent; color: #fff; padding: 6px 14px; border-radius: 4px; font-size: 13px; cursor: pointer; text-decoration: none; font-family: inherit; }
+.wd_btn:hover { background: rgba(255, 255, 255, .15); }
+.wd_primary { background: #fff; color: #185abd; border-color: #fff; font-weight: 600; }
+.wd_primary:hover { background: #e8eefb; }
+.wd_btn[disabled] { opacity: .55; cursor: default; }
+.wd_badge { background: #fff4ce; color: #5c4400; padding: 3px 8px; border-radius: 3px; font-size: 12px; }
+#wd_toolbar { flex: 0 0 auto; background: #fff; border-bottom: 1px solid #e1dfdd; }
+#wd_editor_wrap { flex: 1 1 auto; overflow: auto; }
+#wd_editor { min-height: 100%; }
+.wd_error { margin: 40px auto; max-width: 600px; background: #fde7e9; color: #a4262c; padding: 16px 20px; border-radius: 6px; }
