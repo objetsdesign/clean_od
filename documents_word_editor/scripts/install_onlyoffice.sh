@@ -53,10 +53,12 @@ for _ in $(seq 1 90); do
         echo
         echo "OnlyOffice est prêt."
         echo
-        echo "Dans Odoo : Documents > Word > Paramètres"
-        echo "  - Moteur d'édition : Collabora Online / OnlyOffice Docs (WOPI)"
-        echo "  - URL du serveur   : http://${IP}:${PORT}"
-        echo "  - Enregistrer, puis « Tester la connexion »"
+        if [ "$PORT" = "8080" ]; then
+            echo "Rien d'autre à faire : dans Odoo, un clic sur un fichier Word l'ouvre"
+            echo "maintenant avec OnlyOffice (détection automatique, jusqu'à 5 minutes)."
+        else
+            echo "Dans Odoo : Paramètres > Éditeur Word > URL du serveur : http://${IP}:${PORT}"
+        fi
         exit 0
     fi
     echo -n "."

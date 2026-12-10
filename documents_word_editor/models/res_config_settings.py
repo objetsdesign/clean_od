@@ -18,10 +18,11 @@ class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     word_editor_mode = fields.Selection([
+        ('auto', 'Automatique : OnlyOffice s\'il est installé sur le serveur, sinon éditeur Word dans Odoo'),
         ('superdoc', 'Éditeur Word dans Odoo (recommandé, aucune installation)'),
         ('internal', 'Éditeur simplifié (conversion HTML sur le serveur)'),
         ('wopi', 'OnlyOffice / Collabora : interface Word complète (serveur à installer)'),
-    ], string="Moteur d'édition Word", default='superdoc',
+    ], string="Moteur d'édition Word", default='auto',
         config_parameter='documents_word_editor.mode')
     word_editor_wopi_url = fields.Char(
         string='URL du serveur Collabora / OnlyOffice',
@@ -100,7 +101,7 @@ class ResConfigSettings(models.TransientModel):
     # WOPI discovery
     # ------------------------------------------------------------------
     @api.model
-    def _word_wopi_action_url(self, ext='docx', action='edit', base_url=None):
+    def _word_wopi_action_url(self, ext='docx', action='edit', base_url=None, timeout=10):
         """Lit /hosting/discovery et retourne l'urlsrc de l'action demandée."""
         param = self.env['ir.config_parameter'].sudo()
         base_url = (base_url or param.get_param('documents_word_editor.wopi_url') or '').rstrip('/')
@@ -113,7 +114,7 @@ class ResConfigSettings(models.TransientModel):
         if not base_url:
             raise UserError(_("L'URL du serveur Collabora / OnlyOffice n'est pas configurée."))
         try:
-            response = requests.get('%s/hosting/discovery' % base_url, timeout=10)
+            response = requests.get('%s/hosting/discovery' % base_url, timeout=timeout)
             response.raise_for_status()
             root = etree.fromstring(response.content)
         except Exception as exc:

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import base64
 import logging
+import time
 from datetime import timedelta
 
 from odoo import _, api, fields, models
@@ -12,6 +13,7 @@ from ..utils.docx_converter import DOCX_MIMETYPE
 _logger = logging.getLogger(__name__)
 
 AUTOSAVE_SNAPSHOT_MINUTES = 15
+_WOPI_CACHE = {'ts': 0, 'ok': False, 'key': None}
 
 
 class DocumentsDocument(models.Model):
@@ -123,7 +125,9 @@ class DocumentsDocument(models.Model):
         """Ouvre le document dans l'éditeur configuré."""
         self.ensure_one()
         self._word_check_editable()
-        mode = self._word_param('mode', 'superdoc')
+        mode = self._word_param('mode', 'auto')
+        if mode == 'auto':
+            mode = 'wopi' if self._word_wopi_available() else 'superdoc'
         if mode == 'superdoc':
             return {
                 'type': 'ir.actions.client',
@@ -144,6 +148,21 @@ class DocumentsDocument(models.Model):
                 'context': {'active_id': self.id},
             }
         return self._word_open_internal_editor()
+
+    @api.model
+    def _word_wopi_available(self):
+        """OnlyOffice / Collabora joignable ? (résultat gardé 5 minutes)"""
+        key = self._word_param('wopi_url') or ''
+        now = time.time()
+        if _WOPI_CACHE['key'] == key and now - _WOPI_CACHE['ts'] < 300:
+            return _WOPI_CACHE['ok']
+        try:
+            self.env['res.config.settings']._word_wopi_action_url(timeout=3)
+            ok = True
+        except Exception:
+            ok = False
+        _WOPI_CACHE.update(ts=now, ok=ok, key=key)
+        return ok
 
     def _word_open_internal_editor(self):
         self.ensure_one()

@@ -12,7 +12,7 @@
                                  help="Éditeur Word dans Odoo : le .docx s'ouvre tel quel dans le navigateur, avec une barre d'outils type Word. Éditeur simplifié : conversion en HTML. Collabora / OnlyOffice : nécessite un serveur séparé.">
                             <field name="word_editor_mode" widget="radio"/>
                         </setting>
-                        <setting string="Serveur Collabora / OnlyOffice" invisible="word_editor_mode != 'wopi'"
+                        <setting string="Serveur Collabora / OnlyOffice" invisible="word_editor_mode not in ('wopi', 'auto')"
                                  help="Le serveur doit pouvoir joindre Odoo sur /wopi/files/…">
                             <div class="content-group">
                                 <div class="row mt8">
