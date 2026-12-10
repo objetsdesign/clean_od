@@ -9,7 +9,8 @@ la connexion : Word ne demande donc pas de mot de passe.
 import logging
 import secrets
 from email.utils import formatdate
-from urllib.parse import quote
+import re
+from urllib.parse import quote, urlparse
 from xml.sax.saxutils import escape
 
 from odoo import http
@@ -65,6 +66,32 @@ class WordWebDavController(http.Controller):
             'is_https': file_url.startswith('https://'),
         })
 
+    @http.route('/documents_word_editor/trust_pc.reg', type='http', auth='user')
+    def trust_pc_reg(self, **kw):
+        """Fichier .reg : déclare Odoo comme site « Intranet local » pour l'utilisateur
+        Windows courant (supprime l'avertissement d'Office et le mode protégé)."""
+        param = request.env['ir.config_parameter'].sudo()
+        base_url = param.get_param('documents_word_editor.dav_base_url') or param.get_param('web.base.url')
+        parsed = urlparse(base_url)
+        host = parsed.hostname or ''
+        base_key = r'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap'
+        lines = ['Windows Registry Editor Version 5.00', '']
+        if re.match(r'^\d+\.\d+\.\d+\.\d+$', host):
+            lines += [r'[%s\Ranges\OdooWordEditor]' % base_key,
+                      '":Range"="%s"' % host,
+                      '"http"=dword:00000001',
+                      '"https"=dword:00000001', '']
+        else:
+            parts = host.split('.')
+            domain, sub_name = '.'.join(parts[-2:]), '.'.join(parts[:-2])
+            key = r'[%s\Domains\%s' % (base_key, domain) + (r'\%s]' % sub_name if sub_name else ']')
+            lines += [key, '"http"=dword:00000001', '"https"=dword:00000001', '']
+        content = '\r\n'.join(lines).encode('utf-16')
+        return request.make_response(content, headers=[
+            ('Content-Type', 'application/octet-stream'),
+            ('Content-Disposition', 'attachment; filename="Odoo-Word-site-de-confiance.reg"'),
+        ])
+
     # ------------------------------------------------------------------
     # WebDAV
     # ------------------------------------------------------------------
@@ -82,6 +109,9 @@ class WordWebDavController(http.Controller):
         return token_rec, document
 
     def _response(self, body=b'', status=200, headers=None):
+        httpreq = request.httprequest
+        _logger.info('Word WebDAV %s %s -> %s (%s)', httpreq.method, httpreq.path, status,
+                     httpreq.headers.get('User-Agent', '')[:60])
         return request.make_response(body, headers=DAV_HEADERS + (headers or []), status=status)
 
     def _propfind_entry(self, href, document=None):
@@ -129,6 +159,19 @@ class WordWebDavController(http.Controller):
             ('Content-Type', 'application/xml; charset="utf-8"'),
             ('Lock-Token', '<%s>' % lock_token),
         ])
+
+    @http.route(['/word_dav', '/word_dav/', '/word_dav/<string:db>', '/word_dav/<string:db>/',
+                 '/word_dav/<string:db>/<string:token>', '/word_dav/<string:db>/<string:token>/'],
+                type='http', auth='public', methods=DAV_METHODS, csrf=False, save_session=False)
+    def dav_parents(self, db=None, token=None, **kw):
+        """Dossiers parents : Word les interroge pour trouver la racine WebDAV."""
+        method = request.httprequest.method
+        if method in ('OPTIONS', 'HEAD', 'GET'):
+            return self._response()
+        if method == 'PROPFIND':
+            href = request.httprequest.path.rstrip('/') + '/'
+            return self._multistatus([self._propfind_entry(href)])
+        return self._response(b'', 405)
 
     @http.route('/word_dav/<string:db>/<string:token>/<int:document_id>', type='http', auth='public',
                 methods=DAV_METHODS, csrf=False, save_session=False)
