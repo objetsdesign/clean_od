@@ -18,6 +18,7 @@ export class WordEditorAction extends Component {
         const params = this.props.action.params || {};
         const context = this.props.action.context || {};
         this.documentId = params.document_id || context.active_id || false;
+        this.url = params.url || false;
         this.onMessage = this.onMessage.bind(this);
         onMounted(() => window.addEventListener("message", this.onMessage));
         onWillUnmount(() => {
@@ -32,7 +33,7 @@ export class WordEditorAction extends Component {
     }
 
     get src() {
-        return `/documents_word_editor/word/${this.documentId}?embedded=1`;
+        return this.url || `/documents_word_editor/word/${this.documentId}?embedded=1`;
     }
 
     async onMessage(ev) {

@@ -13,9 +13,11 @@
                                 background: #714B67; color: #fff; font-size: 14px; }
                     #word_bar a { color: #fff; text-decoration: none; font-weight: bold; }
                     #office_frame { width: 100%; height: calc(100% - 36px); border: 0; display: block; }
+                    body.embedded #word_bar { display: none; }
+                    body.embedded #office_frame { height: 100%; }
                 </style>
             </head>
-            <body>
+            <body t-att-class="'embedded' if embedded else ''">
                 <div id="word_bar">
                     <a id="word_back" t-att-href="back_url">&#8592; Retour à Odoo</a>
                     <span t-esc="doc_name"/>
@@ -37,7 +39,12 @@
                             try { if (typeof msg === 'string') { msg = JSON.parse(msg); } } catch (e) { return; }
                             if (!msg) { return; }
                             if (msg.MessageId === 'UI_Close' || msg.MessageId === 'close') {
-                                window.location.href = backUrl;
+                                var inOdoo = document.body.classList.contains('embedded') ? window.parent !== window : false;
+                                if (inOdoo) {
+                                    window.parent.postMessage({ type: 'wd_close' }, window.location.origin);
+                                } else {
+                                    window.location.href = backUrl;
+                                }
                             }
                         });
                     })();

@@ -5,11 +5,12 @@ du module **Documents** directement sur le serveur Odoo, sans téléchargement.
 
 ## Fonctionnalités
 
-- **Menu Documents > Word > Documents Word** : liste de tous les .docx avec les boutons
-  *Éditer*, *Versions* et *Télécharger*.
-- **Nouveau document Word** : crée un .docx vierge dans le dossier choisi et l'ouvre dans l'éditeur.
-- **Actions** « Éditer le document Word » et « Versions du document Word » dans le menu
+- **Un clic dans Documents** : dans l'application Documents (vue kanban ou liste), un clic sur un
+  fichier .docx l'ouvre directement dans l'éditeur Word, à l'intérieur d'Odoo. Aucun menu
+  supplémentaire. Ctrl/Maj + clic et les cases à cocher servent toujours à sélectionner.
+- **Actions** « Ouvrir avec Word » et « Versions du document Word » dans le menu
   *Actions* des documents sélectionnés.
+- Paramètres : *Paramètres généraux > Éditeur Word*.
 - **Ouvrir dans Word** : ouvre le fichier dans **Microsoft Word installé sur le poste**
   (interface Word habituelle). Ctrl+S dans Word enregistre directement dans Odoo, et
   l'ancienne version est gardée dans l'historique. Fonctionne avec Word 2016, 2019, 2021 et 365 sous Windows et Mac.
@@ -82,7 +83,21 @@ Avec une seule base, ou avec `--db-filter`, ce réglage n'est pas nécessaire.
 - Derrière Nginx, laisser passer les méthodes WebDAV vers `/word_dav/`
   (OPTIONS, PROPFIND, LOCK, UNLOCK, PUT) et régler `client_max_body_size 100m;`.
 
-## Mode Collabora Online (recommandé pour une fidélité totale)
+## Interface Word complète : OnlyOffice (recommandé)
+
+Pour avoir tous les onglets de Word (Accueil, Insertion, Mise en page, Références,
+Révision, Affichage…), installez OnlyOffice Docs sur le serveur Odoo avec le script fourni :
+
+```bash
+sudo bash /chemin/vers/documents_word_editor/scripts/install_onlyoffice.sh
+```
+
+Puis, dans Documents > Word > Paramètres : moteur « OnlyOffice / Collabora », URL indiquée
+par le script (si elle est laissée vide, le module essaie le port 8080 du serveur Odoo).
+Le document s'ouvre dans Odoo, avec l'interface d'OnlyOffice. OnlyOffice Docs Community
+est gratuit (AGPL) jusqu'à 20 connexions simultanées.
+
+## Mode Collabora Online
 
 Exemple `docker-compose` :
 

@@ -61,7 +61,7 @@ class WordWebDavController(http.Controller):
             'doc_name': document.name,
             'word_url': word_url,
             'file_url': file_url,
-            'back_url': '/odoo/word-documents',
+            'back_url': '/odoo/documents',
             'can_write': can_write,
             'is_https': file_url.startswith('https://'),
         })

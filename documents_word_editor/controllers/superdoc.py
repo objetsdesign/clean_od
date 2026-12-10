@@ -39,7 +39,7 @@ class WordSuperDocController(http.Controller):
             'save_url': '/documents_word_editor/word/%s/save?csrf_token=%s' % (
                 document.id, request.csrf_token()),
             'download_url': '/web/content/%s?download=true' % document.attachment_id.id,
-            'back_url': '/odoo/word-documents',
+            'back_url': '/odoo/documents',
             'embedded': kw.get('embedded') == '1',
             'user_name': request.env.user.name,
             'user_email': request.env.user.email or '',
@@ -69,6 +69,21 @@ class WordSuperDocController(http.Controller):
         return werkzeug.utils.send_file(
             full, request.httprequest.environ, mimetype=mimetype,
             max_age=31536000, conditional=True)
+
+    @http.route('/documents_word_editor/open_action', type='json', auth='user')
+    def open_action(self, document_id=None, attachment_id=None, **kw):
+        """Action à exécuter quand on clique sur un fichier Word dans Documents.
+        Retourne False si ce n'est pas un document Word (comportement normal d'Odoo)."""
+        Documents = request.env['documents.document']
+        if document_id:
+            document = Documents.browse(int(document_id)).exists()
+        elif attachment_id:
+            document = Documents.search([('attachment_id', '=', int(attachment_id))], limit=1)
+        else:
+            return False
+        if not document or not document.is_word_document or not document.has_access('read'):
+            return False
+        return document.action_edit_word()
 
     @http.route('/documents_word_editor/word/<int:document_id>/file', type='http', auth='user')
     def word_file(self, document_id, **kw):

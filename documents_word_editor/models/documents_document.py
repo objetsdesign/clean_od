@@ -134,9 +134,14 @@ class DocumentsDocument(models.Model):
             }
         if mode == 'wopi':
             return {
-                'type': 'ir.actions.act_url',
-                'url': '/documents_word_editor/wopi_editor/%s' % self.id,
-                'target': 'self',
+                'type': 'ir.actions.client',
+                'tag': 'documents_word_editor.word_editor',
+                'name': self.name,
+                'params': {
+                    'document_id': self.id,
+                    'url': '/documents_word_editor/wopi_editor/%s?embedded=1' % self.id,
+                },
+                'context': {'active_id': self.id},
             }
         return self._word_open_internal_editor()
 

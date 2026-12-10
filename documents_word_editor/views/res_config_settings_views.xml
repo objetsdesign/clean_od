@@ -17,7 +17,7 @@
                             <div class="content-group">
                                 <div class="row mt8">
                                     <label for="word_editor_wopi_url" class="col-lg-4 o_light_label"/>
-                                    <field name="word_editor_wopi_url" placeholder="https://collabora.mondomaine.com"/>
+                                    <field name="word_editor_wopi_url" placeholder="http://IP-du-serveur:8080 (vide = port 8080 de ce serveur)"/>
                                 </div>
                                 <div class="row mt8">
                                     <label for="word_editor_wopi_host_url" class="col-lg-4 o_light_label"/>

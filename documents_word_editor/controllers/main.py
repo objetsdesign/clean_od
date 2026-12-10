@@ -39,7 +39,9 @@ class WordEditorController(http.Controller):
                     or param.get_param('web.base.url') or '').rstrip('/')
         wopi_src = '%s/wopi/%s/files/%s' % (host_url, quote(env.cr.dbname, safe=''), document.id)
         lang = (env.user.lang or 'fr_FR').replace('_', '-')
-        action_url = '%sWOPISrc=%s&lang=%s&closebutton=1' % (urlsrc, quote(wopi_src, safe=''), lang)
+        # lang : Collabora ; ui : OnlyOffice
+        action_url = '%sWOPISrc=%s&lang=%s&ui=%s&closebutton=1' % (
+            urlsrc, quote(wopi_src, safe=''), lang, lang)
 
         token = env['documents.word.wopi.token']._generate(document, env.user, can_write)
         ttl_ms = int(token.expiry.timestamp() * 1000)
@@ -48,7 +50,8 @@ class WordEditorController(http.Controller):
             'action_url': action_url,
             'access_token': token.token,
             'access_token_ttl': ttl_ms,
-            'back_url': '/odoo/word-documents',
+            'back_url': '/odoo/documents',
+            'embedded': kw.get('embedded') == '1',
         })
 
     # ------------------------------------------------------------------
