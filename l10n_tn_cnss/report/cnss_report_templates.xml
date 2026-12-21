@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="amount"><span t-esc="'{:,.3f}'.format(value or 0.0).replace(',', ' ').replace('.', ',')" style="white-space:nowrap"/></template>
+
+    <template id="declaration_header">
+        <table style="width:100%; margin-bottom:10px; font-size:13px">
+            <tr>
+                <td style="width:50%; vertical-align:top">
+                    <strong t-field="o.company_id.name"/><br/>
+                    <span t-field="o.company_id.partner_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
+                </td>
+                <td style="vertical-align:top; text-align:right">
+                    N° employeur : <strong t-esc="o.company_id.l10n_tn_cnss_number"/><br/>
+                    Code d'exploitation : <strong t-esc="o.exploitation_id.code"/>
+                    <t t-if="o.company_id.l10n_tn_cnss_office"> · Bureau : <strong t-esc="o.company_id.l10n_tn_cnss_office"/></t><br/>
+                    Trimestre : <strong t-esc="o.quarter"/> · Année : <strong t-esc="str(o.year)"/>
+                </td>
+            </tr>
+        </table>
+    </template>
+
+    <template id="declaration_document">
+        <t t-call="web.basic_layout">
+            <style>
+                .cnss { font-size: 13px } .cnss table.grid { width: 100%; border-collapse: collapse }
+                .cnss table.grid th, .cnss table.grid td { border: 1px solid #555; padding: 5px 7px }
+                .cnss table.grid th { background: #eee; text-align: center } .cnss .n { text-align: right }
+            </style>
+            <t t-foreach="docs" t-as="o">
+                <t t-set="pages" t-value="o._report_pages()"/>
+                <div class="page cnss">
+                    <h3 style="text-align:center">Bordereau récapitulatif des cotisations CNSS</h3>
+                    <p t-if="o.state in ('draft', 'cancel')" style="text-align:center; color:#b00"><strong>PROJET - NON CONFIRMÉ</strong></p>
+                    <t t-call="l10n_tn_cnss.declaration_header"/>
+                    <table class="grid">
+                        <tr><th>Cotisation</th><th>Assiette</th><th>Taux employeur</th><th>Taux salarié</th><th>Pris en charge par l'État</th><th>Part patronale</th><th>Part salariale</th><th>Total</th></tr>
+                        <tr t-foreach="o.contribution_ids" t-as="c">
+                            <td t-esc="c.name"/>
+                            <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="c.base"/></t></td>
+                            <td class="n"><t t-esc="('%.2f' % c.employer_rate).replace('.', ',')"/> %</td>
+                            <td class="n"><t t-esc="('%.2f' % c.employee_rate).replace('.', ',')"/> %</td>
+                            <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="c.relief_amount"/></t></td>
+                            <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="c.employer_amount"/></t></td>
+                            <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="c.employee_amount"/></t></td>
+                            <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="c.total"/></t></td>
+                        </tr>
+                        <tr style="font-weight:bold">
+                            <td colspan="4">Total à payer (DT)</td>
+                            <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="o.relief_total"/></t></td>
+                            <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="o.employer_total"/></t></td>
+                            <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="o.employee_total"/></t></td>
+                            <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="o.amount_total"/></t></td>
+                        </tr>
+                    </table>
+                    <p style="margin-top:14px">
+                        Salariés déclarés : <strong t-esc="o.employee_count"/> · Pages : <strong t-esc="o.page_count"/> ·
+                        Total des salaires : <strong><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="o.base_total"/></t> DT</strong> ·
+                        Échéance : <strong t-field="o.date_due"/>
+                    </p>
+                    <p t-if="o.penalty_amount">Pénalités de retard : <strong><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="o.penalty_amount"/></t> DT</strong></p>
+                </div>
+                <div t-foreach="pages" t-as="lines" class="page cnss" style="page-break-before:always">
+                    <h3 style="text-align:center">Déclaration trimestrielle des salariés et des salaires</h3>
+                    <t t-call="l10n_tn_cnss.declaration_header"/>
+                    <p style="text-align:right">Page <t t-esc="lines_index + 1"/> / <t t-esc="len(pages)"/></p>
+                    <table class="grid">
+                        <tr><th>N°</th><th>N° assuré social</th><th>Identité</th><th>CIN</th><th>1er mois</th><th>2e mois</th><th>3e mois</th><th>Total</th></tr>
+                        <tr t-foreach="lines" t-as="l">
+                            <td class="n" t-esc="l.line"/>
+                            <td t-esc="l.cnss_number or l.employee_id.l10n_tn_cnss_number"/>
+                            <td t-esc="l.identity or l.employee_id.name"/>
+                            <td t-esc="l.cin or l.employee_id.identification_id"/>
+                            <t t-foreach="['month_1', 'month_2', 'month_3', 'total']" t-as="f">
+                                <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="l[f]"/></t></td>
+                            </t>
+                        </tr>
+                        <tr style="font-weight:bold">
+                            <td colspan="4">Total de la page</td>
+                            <t t-foreach="['month_1', 'month_2', 'month_3', 'total']" t-as="f">
+                                <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="sum(lines.mapped(f))"/></t></td>
+                            </t>
+                        </tr>
+                        <tr t-if="lines_last" style="font-weight:bold">
+                            <td colspan="4">Total général</td>
+                            <t t-foreach="['month_1', 'month_2', 'month_3', 'total']" t-as="f">
+                                <td class="n"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="sum(o.line_ids.mapped(f))"/></t></td>
+                            </t>
+                        </tr>
+                    </table>
+                    <p style="text-align:right; margin-top:20px">Cachet et signature de l'entreprise</p>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="certificate_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="e">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="e.company_id"/>
+                    <div class="page">
+                        <h2 style="text-align:center; margin:30px 0">Attestation de salaires déclarés</h2>
+                        <p>La société <strong t-esc="company.name"/>, affiliée à la CNSS sous le n° <strong t-esc="company.l10n_tn_cnss_number"/>,
+                            atteste que <strong t-esc="e.name"/>, CIN n° <strong t-esc="e.identification_id or '-'"/>,
+                            assuré social n° <strong t-esc="e.l10n_tn_cnss_number or '-'"/>, figure dans ses déclarations de salaires pour les trimestres suivants :</p>
+                        <t t-set="lines" t-value="env['l10n.tn.cnss.declaration.line'].search([('employee_id', '=', e.id), ('state', 'in', ('filed', 'paid'))], order='date_from desc', limit=12)"/>
+                        <table class="table table-bordered table-sm">
+                            <thead><tr><th>Trimestre</th><th class="text-end">1er mois</th><th class="text-end">2e mois</th><th class="text-end">3e mois</th><th class="text-end">Total (DT)</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="lines" t-as="l">
+                                    <td>T<t t-esc="l.quarter"/> <t t-esc="str(l.year)"/><t t-if="l.declaration_id.kind == 'complementary'"> (complémentaire)</t></td>
+                                    <t t-foreach="['month_1', 'month_2', 'month_3', 'total']" t-as="f">
+                                        <td class="text-end"><t t-call="l10n_tn_cnss.amount"><t t-set="value" t-value="l[f]"/></t></td>
+                                    </t>
+                                </tr>
+                                <tr t-if="not lines"><td colspan="5">Aucune déclaration déposée.</td></tr>
+                            </tbody>
+                        </table>
+                        <p style="margin-top:30px">Attestation délivrée à la demande de l'intéressé(e) pour servir et valoir ce que de droit.</p>
+                        <p style="text-align:right; margin-top:30px">Fait le <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/><br/>Cachet et signature</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="smig_2025" model="l10n.tn.cnss.smig">
+        <field name="date_from">2025-01-01</field><field name="amount_48">528.320</field><field name="amount_40">448.238</field>
+    </record>
+    <record id="smig_2026" model="l10n.tn.cnss.smig">
+        <field name="date_from">2026-01-01</field><field name="amount_48">554.736</field><field name="amount_40">470.251</field>
+    </record>
+    <record id="smig_2027" model="l10n.tn.cnss.smig">
+        <field name="date_from">2027-01-01</field><field name="amount_48">582.400</field><field name="amount_40">493.304</field>
+    </record>
+    <record id="smig_2028" model="l10n.tn.cnss.smig">
+        <field name="date_from">2028-01-01</field><field name="amount_48">611.520</field><field name="amount_40">517.571</field>
+    </record>
+</odoo>

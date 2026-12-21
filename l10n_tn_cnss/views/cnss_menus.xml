@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_cnss_root" name="CNSS Tunisie" web_icon="l10n_tn_cnss,static/description/icon.png" groups="group_cnss_user" sequence="185">
+        <menuitem id="menu_cnss_declarations" name="Déclarations" action="action_cnss_declaration" sequence="10"/>
+        <menuitem id="menu_cnss_wages" name="Salaires soumis" action="action_cnss_wage" sequence="20"/>
+        <menuitem id="menu_cnss_employees" name="Immatriculations" action="action_cnss_employees" sequence="30"/>
+        <menuitem id="menu_cnss_analysis" name="Analyse" action="action_cnss_analysis" sequence="40"/>
+        <menuitem id="menu_cnss_config" name="Configuration" sequence="90" groups="group_cnss_manager">
+            <menuitem id="menu_cnss_settings" name="Paramètres" action="action_cnss_settings" groups="base.group_system" sequence="10"/>
+            <menuitem id="menu_cnss_exploitation" name="Codes d'exploitation" action="action_cnss_exploitation" sequence="20"/>
+            <menuitem id="menu_cnss_regime" name="Régimes et taux" action="action_cnss_regime" sequence="30"/>
+            <menuitem id="menu_cnss_smig" name="SMIG" action="action_cnss_smig" sequence="40"/>
+        </menuitem>
+    </menuitem>
+</odoo>

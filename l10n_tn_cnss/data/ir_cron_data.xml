@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_prepare_declarations" model="ir.cron">
+        <field name="name">CNSS : préparer les déclarations trimestrielles</field>
+        <field name="model_id" ref="model_l10n_tn_cnss_declaration"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_prepare_declarations()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+    <record id="cron_registration" model="ir.cron">
+        <field name="name">CNSS : rappels d'immatriculation</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_l10n_tn_cnss_registration()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

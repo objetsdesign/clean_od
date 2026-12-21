@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_regime_hr,regime hr,model_l10n_tn_cnss_regime,hr.group_hr_user,1,0,0,0
+access_regime_manager,regime manager,model_l10n_tn_cnss_regime,group_cnss_manager,1,1,1,1
+access_rate_hr,rate hr,model_l10n_tn_cnss_rate,hr.group_hr_user,1,0,0,0
+access_rate_manager,rate manager,model_l10n_tn_cnss_rate,group_cnss_manager,1,1,1,1
+access_smig_hr,smig hr,model_l10n_tn_cnss_smig,hr.group_hr_user,1,0,0,0
+access_smig_manager,smig manager,model_l10n_tn_cnss_smig,group_cnss_manager,1,1,1,1
+access_exploitation_hr,exploitation hr,model_l10n_tn_cnss_exploitation,hr.group_hr_user,1,0,0,0
+access_exploitation_manager,exploitation manager,model_l10n_tn_cnss_exploitation,group_cnss_manager,1,1,1,1
+access_wage_user,wage user,model_l10n_tn_cnss_wage,group_cnss_user,1,1,1,1
+access_declaration_user,declaration user,model_l10n_tn_cnss_declaration,group_cnss_user,1,1,1,1
+access_declaration_line_user,declaration_line user,model_l10n_tn_cnss_declaration_line,group_cnss_user,1,1,1,1
+access_contribution_user,contribution user,model_l10n_tn_cnss_contribution,group_cnss_user,1,1,1,1
+access_wage_import_user,wage_import user,model_l10n_tn_cnss_wage_import,group_cnss_user,1,1,1,1
+access_payment_user,payment user,model_l10n_tn_cnss_payment,group_cnss_user,1,1,1,1

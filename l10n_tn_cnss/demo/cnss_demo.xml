@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Société fictive « TN Company » fournie par l10n_tn. Tous les numéros sont inventés. -->
+    <record id="base.demo_company_tn" model="res.company">
+        <field name="l10n_tn_cnss_number">0012345678</field>
+        <field name="l10n_tn_cnss_office">Tunis</field>
+        <field name="l10n_tn_cnss_user_id" ref="base.user_admin"/>
+    </record>
+    <record id="demo_exploitation" model="l10n.tn.cnss.exploitation">
+        <field name="name">Siège - taux plein</field>
+        <field name="code">0000</field>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="regime_id" ref="regime_rsna"/>
+        <field name="accident_rate">0.4</field>
+    </record>
+    <record id="demo_emp_trabelsi" model="hr.employee">
+        <field name="name">Trabelsi Amine</field>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="identification_id">08123456</field>
+        <field name="l10n_tn_cnss_exploitation_id" ref="demo_exploitation"/>
+        <field name="l10n_tn_cnss_number">1234567801</field>
+    </record>
+    <record id="demo_contract_trabelsi" model="hr.contract">
+        <field name="name">Contrat Trabelsi Amine</field>
+        <field name="employee_id" ref="demo_emp_trabelsi"/>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="date_start">2024-03-01</field>
+        <field name="wage">1500</field>
+        <field name="state">open</field>
+    </record>
+    <record id="demo_emp_bensalah" model="hr.employee">
+        <field name="name">Ben Salah Hédia</field>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="identification_id">09234567</field>
+        <field name="l10n_tn_cnss_exploitation_id" ref="demo_exploitation"/>
+        <field name="l10n_tn_cnss_number">1234567902</field>
+    </record>
+    <record id="demo_contract_bensalah" model="hr.contract">
+        <field name="name">Contrat Ben Salah Hédia</field>
+        <field name="employee_id" ref="demo_emp_bensalah"/>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="date_start">2023-01-02</field>
+        <field name="wage">2350.75</field>
+        <field name="state">open</field>
+    </record>
+    <record id="demo_emp_gharbi" model="hr.employee">
+        <field name="name">Gharbi Néjib</field>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="identification_id">07345678</field>
+        <field name="l10n_tn_cnss_exploitation_id" ref="demo_exploitation"/>
+        <field name="l10n_tn_cnss_number">1234568003</field>
+        <field name="l10n_tn_cnss_complementary" eval="True"/>
+    </record>
+    <record id="demo_contract_gharbi" model="hr.contract">
+        <field name="name">Contrat Gharbi Néjib</field>
+        <field name="employee_id" ref="demo_emp_gharbi"/>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="date_start">2022-06-01</field>
+        <field name="wage">5200</field>
+        <field name="state">open</field>
+    </record>
+    <record id="demo_emp_jaziri" model="hr.employee">
+        <field name="name">Jaziri Meriem</field>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="identification_id">11456789</field>
+        <field name="l10n_tn_cnss_exploitation_id" ref="demo_exploitation"/>
+        <field name="l10n_tn_cnss_number">1234568104</field>
+        <field name="l10n_tn_cnss_relief_pct">100</field>
+        <field name="l10n_tn_cnss_relief_from">2026-02-02</field>
+        <field name="l10n_tn_cnss_relief_to">2028-02-01</field>
+        <field name="l10n_tn_cnss_relief_reason">Programme d'emploi (exemple)</field>
+    </record>
+    <record id="demo_contract_jaziri" model="hr.contract">
+        <field name="name">Contrat Jaziri Meriem</field>
+        <field name="employee_id" ref="demo_emp_jaziri"/>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="date_start">2026-02-02</field>
+        <field name="wage">1100</field>
+        <field name="state">open</field>
+    </record>
+    <record id="demo_emp_mansour" model="hr.employee">
+        <field name="name">Mansour Walid</field>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="identification_id">12567890</field>
+        <field name="l10n_tn_cnss_exploitation_id" ref="demo_exploitation"/>
+    </record>
+    <record id="demo_contract_mansour" model="hr.contract">
+        <field name="name">Contrat Mansour Walid</field>
+        <field name="employee_id" ref="demo_emp_mansour"/>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="date_start">2026-08-17</field>
+        <field name="wage">980</field>
+        <field name="state">open</field>
+    </record>
+    <record id="demo_emp_ayari" model="hr.employee">
+        <field name="name">Ayari Sonia</field>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="identification_id">10678901</field>
+        <field name="l10n_tn_cnss_exploitation_id" ref="demo_exploitation"/>
+        <field name="l10n_tn_cnss_number">1234568306</field>
+    </record>
+    <record id="demo_contract_ayari" model="hr.contract">
+        <field name="name">Contrat Ayari Sonia</field>
+        <field name="employee_id" ref="demo_emp_ayari"/>
+        <field name="company_id" ref="base.demo_company_tn"/>
+        <field name="date_start">2025-05-02</field>
+        <field name="date_end">2026-08-20</field>
+        <field name="wage">1250</field>
+        <field name="state">close</field>
+    </record>
+</odoo>

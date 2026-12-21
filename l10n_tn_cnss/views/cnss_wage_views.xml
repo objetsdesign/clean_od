@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cnss_wage_list" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.wage.list</field>
+        <field name="model">l10n.tn.cnss.wage</field>
+        <field name="arch" type="xml">
+            <list editable="top" decoration-muted="declaration_state in ('confirmed', 'filed', 'paid')">
+                <header>
+                    <button name="%(action_cnss_wage_import)d" type="action" string="Importer les salaires" display="always" class="btn-secondary"/>
+                </header>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" column_invisible="1"/>
+                <field name="period" readonly="declaration_state in ('confirmed', 'filed', 'paid')"/>
+                <field name="employee_id" readonly="declaration_state in ('confirmed', 'filed', 'paid')"/>
+                <field name="exploitation_id" optional="show" readonly="declaration_state in ('confirmed', 'filed', 'paid')"/>
+                <field name="gross" sum="Total" readonly="declaration_state in ('confirmed', 'filed', 'paid')"/>
+                <field name="excluded" sum="Total" readonly="declaration_state in ('confirmed', 'filed', 'paid')"/>
+                <field name="base" sum="Total"/>
+                <field name="source" optional="show"/>
+                <field name="note" optional="show"/>
+                <field name="declaration_id" optional="show"/>
+                <field name="declaration_state" widget="badge" decoration-success="declaration_state == 'paid'"
+                       decoration-info="declaration_state in ('confirmed', 'filed')" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="cnss_wage_form" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.wage.form</field>
+        <field name="model">l10n.tn.cnss.wage</field>
+        <field name="arch" type="xml">
+            <form><sheet><group>
+                <group><field name="employee_id"/><field name="period"/><field name="exploitation_id"/><field name="note"/></group>
+                <group><field name="currency_id" invisible="1"/><field name="company_id" invisible="1"/>
+                    <field name="gross"/><field name="excluded"/><field name="base"/>
+                    <field name="source"/><field name="declaration_id"/></group>
+            </group></sheet></form>
+        </field>
+    </record>
+    <record id="cnss_wage_search" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.wage.search</field>
+        <field name="model">l10n.tn.cnss.wage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/><field name="declaration_id"/>
+                <filter name="free" string="Non rattaché à une déclaration" domain="[('declaration_id', '=', False)]"/>
+                <separator/>
+                <filter name="period" string="Mois" date="period"/>
+                <group>
+                    <filter name="by_period" string="Mois" context="{'group_by': 'period:month'}"/>
+                    <filter name="by_employee" string="Salarié" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_cnss_wage" model="ir.actions.act_window">
+        <field name="name">Salaires soumis</field>
+        <field name="res_model">l10n.tn.cnss.wage</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun salaire pour l'instant</p>
+            <p>Importez-les depuis les contrats ou la paie, ou saisissez-les ici.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cnss_declaration_list" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.declaration.list</field>
+        <field name="model">l10n.tn.cnss.declaration</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancel'">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="name"/><field name="exploitation_id" optional="hide"/>
+                <field name="date_due" widget="remaining_days" invisible="state in ('paid', 'cancel')"/>
+                <field name="employee_count"/>
+                <field name="base_total" sum="Total"/><field name="employee_total" sum="Total"/>
+                <field name="employer_total" sum="Total"/><field name="amount_total" sum="Total"/>
+                <field name="penalty_amount" sum="Total" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'confirmed'"
+                       decoration-warning="state == 'filed'" decoration-success="state == 'paid'"/>
+            </list>
+        </field>
+    </record>
+    <record id="cnss_declaration_form" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.declaration.form</field>
+        <field name="model">l10n.tn.cnss.declaration</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="%(action_cnss_wage_import)d" type="action" string="Importer les salaires"
+                            class="btn-primary" invisible="state != 'draft' or line_ids or not id"
+                            context="{'default_declaration_id': id, 'default_company_id': company_id, 'default_date_from': date_from, 'default_date_to': date_to}"/>
+                    <button name="action_confirm" type="object" string="Confirmer" class="btn-primary"
+                            invisible="state != 'draft' or not line_ids"/>
+                    <button name="%(action_cnss_wage_import)d" type="action" string="Réimporter les salaires"
+                            invisible="state != 'draft' or not line_ids"
+                            context="{'default_declaration_id': id, 'default_company_id': company_id, 'default_date_from': date_from, 'default_date_to': date_to}"/>
+                    <button name="action_compute" type="object" string="Calculer" invisible="state != 'draft'"/>
+                    <button name="action_download_ds" type="object" string="Télécharger le fichier DS"
+                            class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_file" type="object" string="Marquer comme déposée" class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_open_payment" type="object" string="Payer" class="btn-primary" invisible="state != 'filed'"/>
+                    <button name="action_download_ds" type="object" string="Fichier DS" invisible="state not in ('filed', 'paid')"/>
+                    <button name="action_undo_payment" type="object" string="Annuler le paiement" invisible="state != 'paid'"
+                            groups="l10n_tn_cnss.group_cnss_manager" confirm="L'écriture de paiement sera annulée. Continuer ?"/>
+                    <button name="action_draft" type="object" string="Remettre en brouillon" invisible="state not in ('confirmed', 'cancel')"/>
+                    <button name="action_draft" type="object" string="Remettre en brouillon" invisible="state != 'filed'"
+                            groups="l10n_tn_cnss.group_cnss_manager"
+                            confirm="Cette déclaration est déjà déposée à la CNSS. Pour corriger des salaires, préférez une déclaration complémentaire. Continuer ?"/>
+                    <button name="action_cancel" type="object" string="Annuler" invisible="state not in ('draft', 'confirmed') or not id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,filed,paid"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="date_from" invisible="1"/><field name="date_to" invisible="1"/>
+                    <field name="move_id" invisible="1"/><field name="payment_move_id" invisible="1"/>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_open_moves" type="object" class="oe_stat_button" icon="fa-bars"
+                                string="Écritures" invisible="not move_id and not payment_move_id"
+                                groups="account.group_account_readonly,account.group_account_invoice"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="not warnings">
+                        <strong>Points à vérifier</strong>
+                        <field name="warnings" nolabel="1" readonly="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="exploitation_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="year" options="{'enable_formatting': false}" readonly="state != 'draft'"/>
+                            <field name="quarter" readonly="state != 'draft'"/>
+                            <field name="kind" readonly="state != 'draft'"/>
+                            <field name="date_due" readonly="state in ('paid', 'cancel')"/>
+                            <field name="date_filed" invisible="state not in ('confirmed', 'filed', 'paid')" readonly="state == 'paid'"/>
+                            <field name="filing_ref" invisible="state not in ('confirmed', 'filed', 'paid')" readonly="state == 'paid'"/>
+                        </group>
+                        <group>
+                            <field name="employee_count"/>
+                            <field name="base_total"/>
+                            <field name="employee_total"/>
+                            <field name="employer_total"/>
+                            <field name="relief_total" invisible="not relief_total"/>
+                            <field name="amount_total" class="fw-bold fs-4"/>
+                            <field name="rounding_gap" invisible="not rounding_gap"/>
+                            <field name="date_paid" invisible="state != 'paid'"/>
+                            <field name="payment_ref" invisible="state != 'paid'"/>
+                            <field name="penalty_amount" invisible="state != 'paid'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Salariés" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list limit="120">
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="page"/><field name="line"/><field name="employee_id"/>
+                                    <field name="month_1" sum="Total"/><field name="month_2" sum="Total"/><field name="month_3" sum="Total"/>
+                                    <field name="total" sum="Total"/>
+                                    <field name="employee_amount" sum="Total" optional="show"/>
+                                    <field name="employer_amount" sum="Total" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Cotisations" name="contributions">
+                            <field name="contribution_ids" readonly="1">
+                                <list>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="name"/><field name="base"/>
+                                    <field name="employer_rate"/><field name="employee_rate"/>
+                                    <field name="relief_pct" optional="hide"/>
+                                    <field name="relief_amount" sum="Total" optional="hide"/>
+                                    <field name="employer_amount" sum="Total"/><field name="employee_amount" sum="Total"/>
+                                    <field name="total" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Salaires mensuels" name="wages">
+                            <field name="wage_ids" readonly="1">
+                                <list>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="period"/><field name="employee_id"/><field name="gross" sum="Total"/>
+                                    <field name="excluded" sum="Total"/><field name="base" sum="Total"/>
+                                    <field name="source"/><field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="cnss_declaration_search" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.declaration.search</field>
+        <field name="model">l10n.tn.cnss.declaration</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="exploitation_id"/>
+                <filter name="open" string="À traiter" domain="[('state', 'not in', ('paid', 'cancel'))]"/>
+                <filter name="late" string="En retard" domain="[('state', 'not in', ('paid', 'cancel')), ('date_due', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="by_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="by_expl" string="Code d'exploitation" context="{'group_by': 'exploitation_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_cnss_declaration" model="ir.actions.act_window">
+        <field name="name">Déclarations</field>
+        <field name="res_model">l10n.tn.cnss.declaration</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez votre première déclaration trimestrielle</p>
+            <p>Il faut d'abord un n° employeur (Paramètres) et un code d'exploitation.</p>
+        </field>
+    </record>
+
+    <record id="cnss_line_pivot" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.declaration.line.pivot</field>
+        <field name="model">l10n.tn.cnss.declaration.line</field>
+        <field name="arch" type="xml">
+            <pivot><field name="employee_id" type="row"/><field name="date_from" interval="quarter" type="col"/>
+                <field name="total" type="measure"/><field name="employee_amount" type="measure"/><field name="employer_amount" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="cnss_line_graph" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.declaration.line.graph</field>
+        <field name="model">l10n.tn.cnss.declaration.line</field>
+        <field name="arch" type="xml">
+            <graph type="bar"><field name="date_from" interval="quarter"/><field name="total" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="cnss_line_search" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.declaration.line.search</field>
+        <field name="model">l10n.tn.cnss.declaration.line</field>
+        <field name="arch" type="xml">
+            <search><field name="employee_id"/><field name="department_id"/>
+                <filter name="valid" string="Déclarations confirmées" domain="[('state', 'in', ('confirmed', 'filed', 'paid'))]"/>
+                <group><filter name="by_dep" string="Département" context="{'group_by': 'department_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_cnss_analysis" model="ir.actions.act_window">
+        <field name="name">Analyse des cotisations</field>
+        <field name="res_model">l10n.tn.cnss.declaration.line</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="context">{'search_default_valid': 1}</field>
+    </record>
+</odoo>

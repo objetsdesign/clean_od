@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cnss_regime_list" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.regime.list</field>
+        <field name="model">l10n.tn.cnss.regime</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="code"/><field name="name"/>
+                <field name="current_employer_rate"/><field name="current_employee_rate"/>
+            </list>
+        </field>
+    </record>
+    <record id="cnss_regime_form" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.regime.form</field>
+        <field name="model">l10n.tn.cnss.regime</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="Nom du régime"/></h1></div>
+                    <group>
+                        <group><field name="code"/></group>
+                        <group><field name="current_employer_rate"/><field name="current_employee_rate"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Taux" name="rates">
+                            <p class="text-muted">Quand un taux change, clôturez l'ancienne ligne par une date de fin et ajoutez-en une nouvelle : l'historique reste calculable.</p>
+                            <field name="rate_ids">
+                                <list editable="bottom">
+                                    <field name="name"/><field name="category"/>
+                                    <field name="employer_rate"/><field name="employee_rate"/>
+                                    <field name="smig_multiple"/><field name="date_from"/><field name="date_to"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Références" name="note"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="cnss_regime_search" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.regime.search</field>
+        <field name="model">l10n.tn.cnss.regime</field>
+        <field name="arch" type="xml">
+            <search><field name="name"/><field name="code"/>
+                <filter name="archived" string="Archivé" domain="[('active', '=', False)]"/></search>
+        </field>
+    </record>
+    <record id="action_cnss_regime" model="ir.actions.act_window">
+        <field name="name">Régimes et taux</field>
+        <field name="res_model">l10n.tn.cnss.regime</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="cnss_smig_list" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.smig.list</field>
+        <field name="model">l10n.tn.cnss.smig</field>
+        <field name="arch" type="xml">
+            <list editable="top"><field name="date_from"/><field name="amount_48"/><field name="amount_40"/></list>
+        </field>
+    </record>
+    <record id="action_cnss_smig" model="ir.actions.act_window">
+        <field name="name">SMIG</field>
+        <field name="res_model">l10n.tn.cnss.smig</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="cnss_exploitation_list" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.exploitation.list</field>
+        <field name="model">l10n.tn.cnss.exploitation</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="code"/><field name="name"/><field name="regime_id" options="{'no_create': True}"/>
+                <field name="accident_rate"/><field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_cnss_exploitation" model="ir.actions.act_window">
+        <field name="name">Codes d'exploitation</field>
+        <field name="res_model">l10n.tn.cnss.exploitation</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ajoutez le code d'exploitation de votre société</p>
+            <p>Code 0000 pour le taux plein, avec votre taux d'accidents du travail.</p>
+        </field>
+    </record>
+</odoo>

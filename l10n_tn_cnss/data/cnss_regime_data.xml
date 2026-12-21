@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="regime_rsna" model="l10n.tn.cnss.regime">
+        <field name="name">Salariés non agricoles (RSNA)</field>
+        <field name="code">RSNA</field>
+        <field name="note">Régime général : 16,57 % employeur et 9,18 % salarié depuis le 01/07/2009.
+Répartition indicative (employeur / salarié) : pensions 7,76 / 4,74 ; maladie-maternité 5,08 / 3,17 ; prestations familiales 2,21 / 0,89 ; prévoyance sociale 1,52 / 0,38.
+Fonds perte d'emploi : 0,5 % + 0,5 % depuis le 01/01/2025 (loi n° 2024-48, art. 17).
+Régime complémentaire : 6 % + 3 % au-delà de 6 SMIG, pour les entreprises adhérentes.</field>
+    </record>
+    <record id="rate_rsna_general" model="l10n.tn.cnss.rate">
+        <field name="regime_id" ref="regime_rsna"/>
+        <field name="name">Régime général</field>
+        <field name="category">general</field>
+        <field name="employer_rate">16.57</field>
+        <field name="employee_rate">9.18</field>
+        <field name="date_from">2009-07-01</field>
+    </record>
+    <record id="rate_rsna_fund" model="l10n.tn.cnss.rate">
+        <field name="regime_id" ref="regime_rsna"/>
+        <field name="name">Fonds perte d'emploi</field>
+        <field name="category">fund</field>
+        <field name="employer_rate">0.5</field>
+        <field name="employee_rate">0.5</field>
+        <field name="date_from">2025-01-01</field>
+    </record>
+    <record id="rate_rsna_cavis" model="l10n.tn.cnss.rate">
+        <field name="regime_id" ref="regime_rsna"/>
+        <field name="name">Régime complémentaire (CAVIS)</field>
+        <field name="category">complementary</field>
+        <field name="employer_rate">6</field>
+        <field name="employee_rate">3</field>
+        <field name="smig_multiple">6</field>
+        <field name="date_from">2009-07-01</field>
+    </record>
+
+    <record id="regime_rsaa" model="l10n.tn.cnss.regime">
+        <field name="name">Salariés agricoles, régime amélioré (RSAA)</field>
+        <field name="code">RSAA</field>
+        <field name="sequence">20</field>
+        <field name="active" eval="False"/>
+        <field name="note">Archivé par défaut. Taux publiés par la CNSS : 12,48 % employeur et 6,99 % salarié (19,47 %), accidents du travail 0,6 %.
+Avant de l'activer, faites confirmer par votre bureau CNSS si le fonds perte d'emploi (0,5 % + 0,5 %) s'y ajoute, et la date d'effet des taux.</field>
+    </record>
+    <record id="rate_rsaa_general" model="l10n.tn.cnss.rate">
+        <field name="regime_id" ref="regime_rsaa"/>
+        <field name="name">Régime agricole amélioré</field>
+        <field name="category">general</field>
+        <field name="employer_rate">12.48</field>
+        <field name="employee_rate">6.99</field>
+        <field name="date_from">2026-01-01</field>
+    </record>
+</odoo>

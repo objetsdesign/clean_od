@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cnss_payment_form" model="ir.ui.view">
+        <field name="name">l10n.tn.cnss.payment.form</field>
+        <field name="model">l10n.tn.cnss.payment</field>
+        <field name="arch" type="xml">
+            <form string="Payer la CNSS">
+                <field name="company_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="declaration_id"/>
+                        <field name="date_due"/>
+                        <field name="date"/>
+                        <field name="reference" placeholder="N° de virement, quittance..."/>
+                    </group>
+                    <group>
+                        <field name="amount"/>
+                        <field name="penalty_amount"/>
+                        <field name="total" class="fw-bold"/>
+                        <field name="create_move"/>
+                        <field name="journal_id" invisible="not create_move" required="create_move"
+                               options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_pay" type="object" string="Enregistrer le paiement" class="btn-primary" data-hotkey="q"/>
+                    <button special="cancel" string="Annuler" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
