@@ -1,0 +1,173 @@
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import float_round
+
+LINES_PER_PAGE = 12
+
+
+def r3(amount):
+    """Arrondi au millime."""
+    return float_round(amount, precision_digits=3)
+
+
+class HrEmployee(models.Model):
+    _inherit = "hr.employee"
+
+    cnss_matricule = fields.Char("Matricule CNSS", groups="hr.group_hr_user")
+    cnss_internal_number = fields.Char("N° interne", groups="hr.group_hr_user")
+    cnss_worker_type = fields.Selection(
+        [("permanent", "Permanent"), ("occasional", "Occasionnel")], "Type (CNSS)",
+        default="permanent", groups="hr.group_hr_user")
+    cnss_excluded = fields.Boolean("Non déclaré à la CNSS", groups="hr.group_hr_user")
+
+
+class ResCompany(models.Model):
+    _inherit = "res.company"
+
+    cnss_employer_number = fields.Char("N° employeur CNSS", help="Ex. : 627981-03")
+    cnss_office = fields.Char("Bureau régional (BR)")
+    cnss_at_rate = fields.Float("Taux accident de travail (%)", digits=(16, 3), default=0.5)
+
+
+class CnssDeclaration(models.Model):
+    _name = "cnss.simple.declaration"
+    _description = "Déclaration trimestrielle CNSS"
+    _order = "year desc, quarter desc"
+
+    name = fields.Char("Référence", compute="_compute_name", store=True)
+    company_id = fields.Many2one("res.company", "Société", required=True, default=lambda s: s.env.company)
+    currency_id = fields.Many2one(related="company_id.currency_id")
+    year = fields.Integer("Année", required=True, default=lambda s: fields.Date.today().year)
+    quarter = fields.Selection([("1", "1"), ("2", "2"), ("3", "3"), ("4", "4")], "Trimestre", required=True,
+                               default=lambda s: str((fields.Date.today().month - 1) // 3 + 1))
+    employer_number = fields.Char("N° employeur", compute="_compute_company_info", store=True, readonly=False)
+    office = fields.Char("BR", compute="_compute_company_info", store=True, readonly=False)
+    social_rate = fields.Float(
+        "Taux sécurité sociale (%)", digits=(16, 3), compute="_compute_social_rate", store=True, readonly=False,
+        help="25,75 % jusqu'en 2024 ; 26,75 % depuis 2025 (fonds perte d'emploi 0,5 % + 0,5 % compris).")
+    at_rate = fields.Float("Taux accident de travail (%)", digits=(16, 3),
+                           compute="_compute_company_info", store=True, readonly=False)
+    line_ids = fields.One2many("cnss.simple.declaration.line", "declaration_id", "Salariés")
+    date_done = fields.Date("Fait le", default=fields.Date.context_today)
+    state = fields.Selection([("draft", "Brouillon"), ("done", "Validée")], default="draft", required=True)
+
+    count_permanent = fields.Integer("Permanents", compute="_compute_totals")
+    count_occasional = fields.Integer("Occasionnels", compute="_compute_totals")
+    count_total = fields.Integer("Total salariés", compute="_compute_totals")
+    total_month_1 = fields.Float("Total 1er mois", digits=(16, 3), compute="_compute_totals")
+    total_month_2 = fields.Float("Total 2e mois", digits=(16, 3), compute="_compute_totals")
+    total_month_3 = fields.Float("Total 3e mois", digits=(16, 3), compute="_compute_totals")
+    base = fields.Float("Salaires déclarés", digits=(16, 3), compute="_compute_totals")
+    social_amount = fields.Float("Sécurité sociale", digits=(16, 3), compute="_compute_totals")
+    at_amount = fields.Float("Accident de travail", digits=(16, 3), compute="_compute_totals")
+    contribution = fields.Float("Cotisations", digits=(16, 3), compute="_compute_totals")
+    penalty = fields.Float("Pénalités", digits=(16, 3))
+    amount_total = fields.Float("Total à payer", digits=(16, 3), compute="_compute_totals")
+
+    @api.depends("year", "quarter")
+    def _compute_name(self):
+        for rec in self:
+            rec.name = f"CNSS T{rec.quarter}/{rec.year}"
+
+    @api.depends("company_id")
+    def _compute_company_info(self):
+        for rec in self:
+            rec.employer_number = rec.company_id.cnss_employer_number
+            rec.office = rec.company_id.cnss_office
+            rec.at_rate = rec.company_id.cnss_at_rate
+
+    @api.depends("year")
+    def _compute_social_rate(self):
+        for rec in self:
+            rec.social_rate = 26.75 if rec.year >= 2025 else 25.75
+
+    @api.depends("line_ids.month_1", "line_ids.month_2", "line_ids.month_3", "line_ids.worker_type",
+                 "social_rate", "at_rate", "penalty")
+    def _compute_totals(self):
+        for rec in self:
+            lines = rec.line_ids
+            rec.count_permanent = len(lines.filtered(lambda l: l.worker_type != "occasional"))
+            rec.count_occasional = len(lines) - rec.count_permanent
+            rec.count_total = len(lines)
+            rec.total_month_1 = r3(sum(lines.mapped("month_1")))
+            rec.total_month_2 = r3(sum(lines.mapped("month_2")))
+            rec.total_month_3 = r3(sum(lines.mapped("month_3")))
+            rec.base = r3(sum(lines.mapped("total")))
+            rec.social_amount = r3(rec.base * rec.social_rate / 100)
+            rec.at_amount = r3(rec.base * rec.at_rate / 100)
+            # Comme l'état CNSS : cotisations = salaires x (taux SS + taux AT)
+            rec.contribution = r3(rec.base * (rec.social_rate + rec.at_rate) / 100)
+            rec.amount_total = r3(rec.contribution + rec.penalty)
+
+    def action_load_employees(self):
+        """Ajoute les salariés actifs absents de la déclaration, avec leur salaire de contrat s'il existe."""
+        for rec in self:
+            if rec.state != "draft":
+                raise UserError(_("Remettez la déclaration en brouillon."))
+            employees = self.env["hr.employee"].search([
+                ("company_id", "=", rec.company_id.id), ("cnss_excluded", "=", False),
+            ]) - rec.line_ids.employee_id
+            vals = []
+            for emp in employees.sorted("name"):
+                wage = emp.sudo().contract_id.wage if "contract_id" in emp._fields else 0.0
+                vals.append({"declaration_id": rec.id, "employee_id": emp.id,
+                             "month_1": wage, "month_2": wage, "month_3": wage})
+            self.env["cnss.simple.declaration.line"].create(vals)
+        return True
+
+    def action_done(self):
+        for rec in self:
+            empty = rec.line_ids.filtered(lambda l: l.total <= 0)
+            if empty:
+                raise UserError(_("Salaire du trimestre à 0 pour : %s. Saisissez-le ou supprimez la ligne.",
+                                  ", ".join(empty.mapped("employee_id.name"))))
+        self.state = "done"
+
+    def action_draft(self):
+        self.state = "draft"
+
+    def _pages(self):
+        lines = self.line_ids.sorted("sequence")
+        return [lines[i:i + LINES_PER_PAGE] for i in range(0, max(len(lines), 1), LINES_PER_PAGE)]
+
+
+class CnssDeclarationLine(models.Model):
+    _name = "cnss.simple.declaration.line"
+    _description = "Salarié déclaré"
+    _order = "sequence, id"
+
+    declaration_id = fields.Many2one("cnss.simple.declaration", required=True, ondelete="cascade")
+    currency_id = fields.Many2one(related="declaration_id.currency_id")
+    sequence = fields.Integer("N° ordre", default=10)
+    employee_id = fields.Many2one("hr.employee", "Salarié", required=True)
+    matricule = fields.Char("Matricule CNSS", compute="_compute_identity", store=True, readonly=False)
+    internal_number = fields.Char("N° interne", compute="_compute_identity", store=True, readonly=False)
+    cin = fields.Char("N° CIN", compute="_compute_identity", store=True, readonly=False)
+    worker_type = fields.Selection([("permanent", "Permanent"), ("occasional", "Occasionnel")], "Type",
+                                   compute="_compute_identity", store=True, readonly=False)
+    month_1 = fields.Float("1er mois", digits=(16, 3))
+    month_2 = fields.Float("2e mois", digits=(16, 3))
+    month_3 = fields.Float("3e mois", digits=(16, 3))
+    total = fields.Float("Total", digits=(16, 3), compute="_compute_total", store=True)
+
+    @api.depends("employee_id")
+    def _compute_identity(self):
+        for line in self:
+            emp = line.employee_id.sudo()
+            line.matricule = emp.cnss_matricule
+            line.internal_number = emp.cnss_internal_number
+            line.cin = emp.identification_id
+            line.worker_type = emp.cnss_worker_type or "permanent"
+
+    @api.depends("month_1", "month_2", "month_3")
+    def _compute_total(self):
+        for line in self:
+            line.total = r3(line.month_1 + line.month_2 + line.month_3)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        for decl in lines.declaration_id:
+            for i, line in enumerate(decl.line_ids.sorted(lambda l: (l.sequence, l.id)), 1):
+                line.sequence = i
+        return lines

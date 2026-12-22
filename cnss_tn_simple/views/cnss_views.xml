@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cnss_decl_list" model="ir.ui.view">
+        <field name="name">cnss.simple.declaration.list</field>
+        <field name="model">cnss.simple.declaration</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="name"/><field name="count_total"/>
+                <field name="base" sum="Total"/><field name="contribution" sum="Total"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+    <record id="cnss_decl_form" model="ir.ui.view">
+        <field name="name">cnss.simple.declaration.form</field>
+        <field name="model">cnss.simple.declaration</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_load_employees" type="object" string="Charger les salariés" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Valider" invisible="state != 'draft' or not line_ids"/>
+                    <button name="%(cnss_tn_simple.report_cnss_simple)d" type="action" string="Imprimer" class="btn-primary"
+                            invisible="not line_ids"/>
+                    <button name="action_draft" type="object" string="Remettre en brouillon" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state == 'done'"/>
+                            <field name="year" options="{'format': false}" readonly="state == 'done'"/>
+                            <field name="quarter" readonly="state == 'done'"/>
+                            <field name="employer_number" readonly="state == 'done'"/>
+                            <field name="office" readonly="state == 'done'"/>
+                            <field name="date_done"/>
+                        </group>
+                        <group>
+                            <field name="base"/>
+                            <field name="social_rate" readonly="state == 'done'"/>
+                            <field name="social_amount"/>
+                            <field name="at_rate" readonly="state == 'done'"/>
+                            <field name="at_amount"/>
+                            <field name="contribution"/>
+                            <field name="penalty" readonly="state == 'done'"/>
+                            <field name="amount_total" class="fw-bold fs-4"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state == 'done'">
+                        <list editable="bottom">
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="sequence" widget="handle"/>
+                            <field name="sequence" string="N°"/>
+                            <field name="employee_id"/>
+                            <field name="matricule"/><field name="internal_number" optional="show"/>
+                            <field name="cin"/><field name="worker_type" optional="hide"/>
+                            <field name="month_1" sum="Total"/><field name="month_2" sum="Total"/>
+                            <field name="month_3" sum="Total"/><field name="total" sum="Total"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_cnss_simple" model="ir.actions.act_window">
+        <field name="name">Déclarations CNSS</field>
+        <field name="res_model">cnss.simple.declaration</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="employee_form_cnss_simple" model="ir.ui.view">
+        <field name="name">hr.employee.form.cnss.simple</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='identification_id']" position="after">
+                <field name="cnss_matricule"/>
+                <field name="cnss_internal_number"/>
+                <field name="cnss_worker_type"/>
+                <field name="cnss_excluded"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="company_form_cnss_simple" model="ir.ui.view">
+        <field name="name">res.company.form.cnss.simple</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name="cnss_employer_number"/>
+                <field name="cnss_office"/>
+                <field name="cnss_at_rate"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_cnss_simple_root" name="Déclaration CNSS" web_icon="cnss_tn_simple,static/description/icon.png"
+              groups="hr.group_hr_user" sequence="186"/>
+    <menuitem id="menu_cnss_simple_decl" name="Déclarations" parent="menu_cnss_simple_root" action="action_cnss_simple"/>
+</odoo>

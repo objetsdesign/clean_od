@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_cnss_simple" model="report.paperformat">
+        <field name="name">CNSS paysage</field><field name="format">A4</field><field name="orientation">Landscape</field>
+        <field name="margin_top">10</field><field name="margin_bottom">10</field>
+        <field name="margin_left">10</field><field name="margin_right">10</field>
+        <field name="header_spacing">0</field><field name="dpi">96</field>
+    </record>
+    <record id="report_cnss_simple" model="ir.actions.report">
+        <field name="name">État CNSS (nominatif + récapitulatif)</field>
+        <field name="model">cnss.simple.declaration</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cnss_tn_simple.report_document</field>
+        <field name="print_report_name">object.name.replace('/', '-')</field>
+        <field name="paperformat_id" ref="paperformat_cnss_simple"/>
+        <field name="binding_model_id" ref="model_cnss_simple_declaration"/>
+    </record>
+    <template id="amt"><t t-esc="'{:,.3f}'.format(v or 0.0)"/></template>
+    <template id="report_document">
+        <t t-call="web.basic_layout">
+            <style>
+                .c { font-size: 13px; font-family: 'Times New Roman', serif }
+                .c table { border-collapse: collapse; width: 100% }
+                .c td, .c th { border: 1px solid #000; padding: 3px 6px }
+                .c .n { text-align: right } .c .ctr { text-align: center } .c th { font-weight: normal; text-align: center }
+                .c table.nb > tbody > tr > td, .c table.nb > tr > td { border: none }
+            </style>
+            <t t-foreach="docs" t-as="o">
+                <t t-foreach="o._pages()" t-as="lines">
+                    <div class="page c" style="page-break-after: always">
+                        <table class="nb" style="margin-bottom:18px"><tr>
+                            <td style="width:42%; vertical-align:top">
+                                <table>
+                                    <tr><td style="width:45%"><b>N° EMPLOYEUR:</b></td><td><span t-esc="o.employer_number"/></td></tr>
+                                    <tr><td><b>TRIMESTRE:</b></td><td><span t-esc="o.quarter"/></td></tr>
+                                    <tr><td><b>ANNEE:</b></td><td><span t-esc="str(o.year)"/></td></tr>
+                                </table>
+                            </td>
+                            <td style="width:8%"/>
+                            <td style="vertical-align:top">
+                                <table>
+                                    <tr><td class="ctr">Nom et adresse de l'employeur</td></tr>
+                                    <tr><td class="ctr" style="height:55px"><b t-esc="o.company_id.name"/><br/><br/>
+                                        <b t-if="o.company_id.vat">MF <t t-esc="o.company_id.vat"/></b></td></tr>
+                                </table>
+                            </td>
+                        </tr></table>
+                        <table>
+                            <tr><th>N° ordre</th><th>MATRICULE CNSS</th><th style="width:28%">IDENTITE DU SALARIE</th>
+                                <th>N° interne</th><th>N° CIN</th><th>1<sup>ER</sup> MOIS</th><th>2<sup>EME</sup> MOIS</th>
+                                <th>3<sup>EME</sup> MOIS</th><th>TOTAL</th></tr>
+                            <t t-foreach="range(12)" t-as="i">
+                                <t t-set="l" t-value="lines[i] if i &lt; len(lines) else False"/>
+                                <tr style="height:22px">
+                                    <td class="ctr"><b t-esc="'%02d' % (lines_index * 12 + i + 1)"/></td>
+                                    <td class="ctr"><span t-esc="l and (l.matricule or '-')"/></td>
+                                    <td><b t-esc="l and (l.employee_id.name or '').upper()"/></td>
+                                    <td><span t-esc="l and l.internal_number"/></td>
+                                    <td class="ctr"><b t-esc="l and (l.cin or '00000000')"/></td>
+                                    <td class="n"><t t-if="l" t-call="cnss_tn_simple.amt"><t t-set="v" t-value="l.month_1"/></t></td>
+                                    <td class="n"><t t-if="l" t-call="cnss_tn_simple.amt"><t t-set="v" t-value="l.month_2"/></t></td>
+                                    <td class="n"><t t-if="l" t-call="cnss_tn_simple.amt"><t t-set="v" t-value="l.month_3"/></t></td>
+                                    <td class="n"><t t-call="cnss_tn_simple.amt"><t t-set="v" t-value="l and l.total"/></t></td>
+                                </tr>
+                            </t>
+                            <tr style="font-weight:bold">
+                                <td colspan="5" class="ctr">TOTAL<t t-if="len(o._pages()) &gt; 1"> PAGE <t t-esc="lines_index + 1"/></t></td>
+                                <t t-foreach="['month_1', 'month_2', 'month_3', 'total']" t-as="f">
+                                    <td class="n"><t t-call="cnss_tn_simple.amt"><t t-set="v" t-value="sum(lines.mapped(f))"/></t></td>
+                                </t>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+                <div class="page c">
+                    <h2 style="text-align:center; margin:10px 0 25px">État récapitulatif des salaires déclarés</h2>
+                    <table class="nb"><tr>
+                        <td style="width:42%; vertical-align:top">
+                            <table>
+                                <tr><th>Trimestre et année</th><th>Numéro Employeur</th><th>BR</th></tr>
+                                <tr><td class="ctr"><t t-esc="o.quarter"/> / <t t-esc="str(o.year)"/></td>
+                                    <td class="ctr"><span t-esc="o.employer_number"/></td><td class="ctr"><span t-esc="o.office"/></td></tr>
+                            </table>
+                            <br/>
+                            <table>
+                                <tr><td rowspan="2" class="ctr">Nombre de salariés</td><th>Permanents</th><th>Occasionnels</th><th>Total</th></tr>
+                                <tr><td class="ctr"><span t-esc="o.count_permanent"/></td><td class="ctr"><span t-esc="o.count_occasional"/></td><td class="ctr"><span t-esc="o.count_total"/></td></tr>
+                            </table>
+                        </td>
+                        <td style="width:3%"/>
+                        <td style="vertical-align:top">
+                            <table>
+                                <tr><td class="ctr">Nom et adresse de l'employeur</td></tr>
+                                <tr><td class="ctr" style="height:90px"><t t-esc="o.company_id.name"/><br/><br/>
+                                    <t t-if="o.company_id.vat">MF: <t t-esc="o.company_id.vat"/></t></td></tr>
+                            </table>
+                            <br/>
+                            <table>
+                                <tr><th>Salaires déclarés</th><th colspan="2">Taux de cotisation</th><th>Montant à payer</th></tr>
+                                <tr><td rowspan="2" class="ctr"><t t-call="cnss_tn_simple.amt"><t t-set="v" t-value="o.base"/></t></td>
+                                    <td>Sécurité sociale</td><td class="ctr"><b><t t-esc="('%g' % o.social_rate)"/>%</b></td>
+                                    <td class="n"><t t-call="cnss_tn_simple.amt"><t t-set="v" t-value="o.social_amount"/></t></td></tr>
+                                <tr><td>Accident de travail</td><td class="ctr"><b><t t-esc="('%g' % o.at_rate)"/>%</b></td>
+                                    <td class="n"><t t-call="cnss_tn_simple.amt"><t t-set="v" t-value="o.at_amount"/></t></td></tr>
+                            </table>
+                            <br/>
+                            <table style="width:50%; margin-left:50%">
+                                <tr><td class="n">Cotisations</td><td class="n"><t t-call="cnss_tn_simple.amt"><t t-set="v" t-value="o.contribution"/></t></td></tr>
+                                <tr><td class="n">Pénalités</td><td class="n"><t t-if="o.penalty" t-call="cnss_tn_simple.amt"><t t-set="v" t-value="o.penalty"/></t></td></tr>
+                                <tr><td class="n"><b>Total à payer</b></td><td class="n"><b><t t-call="cnss_tn_simple.amt"><t t-set="v" t-value="o.amount_total"/></t></b></td></tr>
+                            </table>
+                        </td>
+                    </tr></table>
+                    <p style="margin-top:30px">La présente déclaration de salaires certifiée sincère et conforme à nos documents comptables
+                        est arrêtée à la somme de : <b><t t-call="cnss_tn_simple.amt"><t t-set="v" t-value="o.amount_total"/></t> DT</b></p>
+                    <p style="text-align:right; margin-top:25px">Fait à <t t-esc="o.company_id.city or '..........'"/> le
+                        <t t-esc="o.date_done and o.date_done.strftime('%d-%m-%Y')"/></p>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
