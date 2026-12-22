@@ -19,7 +19,10 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_load_employees" type="object" string="Charger les salariés" class="btn-primary"
+                    <field name="has_payroll" invisible="1"/>
+                    <button name="action_import_payslips" type="object" string="Importer depuis la paie" class="btn-primary"
+                            invisible="state != 'draft' or not has_payroll"/>
+                    <button name="action_load_employees" type="object" string="Charger les salariés"
                             invisible="state != 'draft'"/>
                     <button name="action_done" type="object" string="Valider" invisible="state != 'draft' or not line_ids"/>
                     <button name="%(cnss_tn_simple.report_cnss_simple)d" type="action" string="Imprimer" class="btn-primary"
@@ -33,11 +36,12 @@
                     <group>
                         <group>
                             <field name="company_id" groups="base.group_multi_company" readonly="state == 'done'"/>
-                            <field name="year" options="{'format': false}" readonly="state == 'done'"/>
+                            <field name="year" options="{'enable_formatting': false}" readonly="state == 'done'"/>
                             <field name="quarter" readonly="state == 'done'"/>
                             <field name="employer_number" readonly="state == 'done'"/>
                             <field name="office" readonly="state == 'done'"/>
                             <field name="date_done"/>
+                            <field name="payslip_basis" invisible="not has_payroll" readonly="state == 'done'"/>
                         </group>
                         <group>
                             <field name="base"/>

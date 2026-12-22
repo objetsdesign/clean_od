@@ -1,3 +1,8 @@
+from collections import defaultdict
+from datetime import date
+
+from dateutil.relativedelta import relativedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_round
@@ -64,6 +69,11 @@ class CnssDeclaration(models.Model):
     line_ids = fields.One2many("cnss.simple.declaration.line", "declaration_id", "Salariés")
     date_done = fields.Date("Fait le", default=fields.Date.context_today)
     state = fields.Selection([("draft", "Brouillon"), ("done", "Validée")], default="draft", required=True)
+    payslip_basis = fields.Selection(
+        [("gross", "Salaire brut"), ("basic", "Salaire de base")], "Montant repris de la paie",
+        default="gross", required=True,
+        help="Colonne des bulletins reprise comme salaire soumis à la CNSS. Normalement le salaire brut.")
+    has_payroll = fields.Boolean(compute="_compute_has_payroll")
 
     count_permanent = fields.Integer("Permanents", compute="_compute_totals")
     count_occasional = fields.Integer("Occasionnels", compute="_compute_totals")
@@ -112,6 +122,67 @@ class CnssDeclaration(models.Model):
             # Comme l'état CNSS : cotisations = salaires x (taux SS + taux AT)
             rec.contribution = r3(rec.base * (rec.social_rate + rec.at_rate) / 100)
             rec.amount_total = r3(rec.contribution + rec.penalty)
+
+    def _compute_has_payroll(self):
+        self.has_payroll = "hr.payslip" in self.env
+
+    def _payslip_amount(self, slip):
+        """Brut (ou base) d'un bulletin : champ de la paie Enterprise, sinon lignes GROSS / BASIC."""
+        field = "gross_wage" if self.payslip_basis == "gross" else "basic_wage"
+        if field in slip._fields:
+            amount = slip[field]
+        else:
+            code = "GROSS" if self.payslip_basis == "gross" else "BASIC"
+            amount = sum(slip.line_ids.filtered(lambda l: l.code == code).mapped("total"))
+        if "credit_note" in slip._fields and slip.credit_note:
+            amount = -abs(amount)
+        return amount
+
+    def action_import_payslips(self):
+        """Remplit les 3 mois de chaque salarié avec ses bulletins validés du trimestre."""
+        self.ensure_one()
+        if self.state != "draft":
+            raise UserError(_("Remettez la déclaration en brouillon."))
+        if "hr.payslip" not in self.env:
+            raise UserError(_("Aucun module de paie n'est installé."))
+        start = date(self.year, int(self.quarter) * 3 - 2, 1)
+        end = start + relativedelta(months=3, days=-1)
+        Payslip = self.env["hr.payslip"].sudo()
+        states = [s for s in ("done", "paid") if s in dict(Payslip._fields["state"].selection)]
+        slips = Payslip.search([
+            ("company_id", "=", self.company_id.id), ("state", "in", states),
+            ("date_to", ">=", start), ("date_to", "<=", end),
+            ("employee_id.cnss_excluded", "=", False),
+        ])
+        if not slips:
+            raise UserError(_("Aucun bulletin validé ou payé entre le %(start)s et le %(end)s.",
+                              start=start.strftime("%d/%m/%Y"), end=end.strftime("%d/%m/%Y")))
+        amounts = defaultdict(lambda: [0.0, 0.0, 0.0])
+        counts = defaultdict(list)
+        for slip in slips:
+            index = (slip.date_to.month - 1) % 3
+            amounts[slip.employee_id][index] += self._payslip_amount(slip)
+            counts[slip.employee_id, index].append(slip.number or slip.name or str(slip.id))
+        Line = self.env["cnss.simple.declaration.line"]
+        for emp, months in amounts.items():
+            vals = {"hourly_rate": 0.0, "hours_1": 0.0, "hours_2": 0.0, "hours_3": 0.0,
+                    "month_1": r3(months[0]), "month_2": r3(months[1]), "month_3": r3(months[2])}
+            line = self.line_ids.filtered(lambda l: l.employee_id == emp)[:1]
+            if line:
+                line.write(vals)
+            else:
+                Line.create(dict(vals, declaration_id=self.id, employee_id=emp.id))
+        doubles = [f"{emp.name} ({', '.join(refs)})" for (emp, _i), refs in counts.items() if len(refs) > 1]
+        message = _("%(slips)s bulletins repris pour %(emps)s salariés.", slips=len(slips), emps=len(amounts))
+        if doubles:
+            message += "\n" + _("Plusieurs bulletins le même mois, additionnés : %s. Vérifiez qu'il ne s'agit pas d'un doublon.",
+                                 "; ".join(doubles))
+        return {
+            "type": "ir.actions.client", "tag": "display_notification",
+            "params": {"title": _("Import de la paie"), "message": message, "sticky": bool(doubles),
+                       "type": "warning" if doubles else "success",
+                       "next": {"type": "ir.actions.client", "tag": "soft_reload"}},
+        }
 
     def action_load_employees(self):
         """Ajoute les salariés actifs absents de la déclaration, avec leur salaire de contrat s'il existe."""
