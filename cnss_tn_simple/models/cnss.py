@@ -172,17 +172,48 @@ class CnssDeclaration(models.Model):
                 line.write(vals)
             else:
                 Line.create(dict(vals, declaration_id=self.id, employee_id=emp.id))
+        missing = self._explain_missing_payslips(
+            self.line_ids.filtered(lambda l: l.employee_id not in amounts and not l.total), start, end, states)
         doubles = [f"{emp.name} ({', '.join(refs)})" for (emp, _i), refs in counts.items() if len(refs) > 1]
         message = _("%(slips)s bulletins repris pour %(emps)s salariés.", slips=len(slips), emps=len(amounts))
         if doubles:
             message += "\n" + _("Plusieurs bulletins le même mois, additionnés : %s. Vérifiez qu'il ne s'agit pas d'un doublon.",
                                  "; ".join(doubles))
+        if missing:
+            message += "\n\n" + _("Restés à 0 :") + "\n" + "\n".join(missing)
         return {
             "type": "ir.actions.client", "tag": "display_notification",
-            "params": {"title": _("Import de la paie"), "message": message, "sticky": bool(doubles),
-                       "type": "warning" if doubles else "success",
+            "params": {"title": _("Import de la paie"), "message": message, "sticky": bool(doubles or missing),
+                       "type": "warning" if doubles or missing else "success",
                        "next": {"type": "ir.actions.client", "tag": "soft_reload"}},
         }
+
+    def _explain_missing_payslips(self, lines, start, end, states):
+        """Pour chaque salarié sans bulletin importé, dit ce que la paie contient."""
+        Payslip = self.env["hr.payslip"].sudo()
+        state_labels = dict(Payslip._fields["state"]._description_selection(self.env))
+        reasons = []
+        for line in lines:
+            emp = line.employee_id
+            slips = Payslip.search([("employee_id", "=", emp.id)], order="date_to desc", limit=5)
+            in_quarter = slips.filtered(lambda s: s.date_to and start <= s.date_to <= end)
+            if emp.sudo().cnss_excluded:
+                reason = _("coché « Non déclaré à la CNSS »")
+            elif in_quarter.filtered(lambda s: s.company_id != self.company_id):
+                reason = _("bulletin d'une autre société (%s)", in_quarter[0].company_id.name)
+            elif in_quarter:
+                reason = _("bulletin(s) %s non validé(s) ni payé(s)", ", ".join(
+                    f"{s.number or s.name} : {state_labels.get(s.state, s.state)}" for s in in_quarter))
+            elif slips:
+                reason = _("dernier bulletin daté du %s, hors trimestre", slips[0].date_to.strftime("%d/%m/%Y"))
+            else:
+                namesakes = Payslip.search([
+                    ("employee_id.name", "=ilike", emp.name), ("employee_id", "!=", emp.id),
+                    ("date_to", ">=", start), ("date_to", "<=", end)], limit=1)
+                reason = _("les bulletins sont sur une autre fiche salarié du même nom (doublon de fiche)") \
+                    if namesakes else _("aucun bulletin sur cette fiche salarié")
+            reasons.append(f"• {emp.name} : {reason}")
+        return reasons
 
     def action_load_employees(self):
         """Ajoute les salariés actifs absents de la déclaration, avec leur salaire de contrat s'il existe."""
