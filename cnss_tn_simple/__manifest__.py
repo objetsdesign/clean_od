@@ -1,6 +1,6 @@
 {
     "name": "Déclaration CNSS Tunisie (simple)",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "category": "Human Resources",
     "summary": "État nominatif trimestriel et état récapitulatif CNSS : salaires x taux",
     "license": "LGPL-3",

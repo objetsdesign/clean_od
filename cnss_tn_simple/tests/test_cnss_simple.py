@@ -1,3 +1,4 @@
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -24,6 +25,28 @@ class TestCnssSimple(TransactionCase):
         html = self.env["ir.actions.report"]._render_qweb_html("cnss_tn_simple.report_cnss_simple", dec.ids)[0]
         self.assertIn(b"785.750", html)
         self.assertIn(b"MOHAMED HAMDI", html)
+
+    def test_horaire(self):
+        emp = self.env["hr.employee"].create({"name": "Abir", "cnss_hourly_rate": 4})
+        dec = self.env["cnss.simple.declaration"].create({"year": 2026, "quarter": "4"})
+        dec.action_load_employees()
+        line = dec.line_ids.filtered(lambda l: l.employee_id == emp)
+        self.assertEqual((line.hourly_rate, line.total), (4, 0))
+        with self.assertRaisesRegex(UserError, "heures non saisies"):
+            dec.action_done()
+        line.write({"hours_1": 200, "hours_2": 180, "hours_3": 190})
+        self.assertEqual((line.month_1, line.month_2, line.month_3, line.total), (800, 720, 760, 2280))
+        dec.line_ids.filtered(lambda l: l.total <= 0).unlink()
+        dec.at_rate = 0.5
+        self.assertAlmostEqual(dec.contribution, dec.base * 0.2725, 3)
+
+    def test_ligne_existante_passe_a_l_heure(self):
+        emp = self.env["hr.employee"].create({"name": "Malak"})
+        dec = self.env["cnss.simple.declaration"].create({"year": 2026, "quarter": "4", "line_ids": [
+            (0, 0, {"employee_id": emp.id, "month_1": 4, "month_2": 4, "month_3": 4})]})
+        emp.cnss_hourly_rate = 4
+        dec.action_load_employees()
+        self.assertEqual((dec.line_ids[0].hourly_rate, dec.line_ids[0].total), (4, 0))
 
     def test_taux_2026(self):
         dec = self.env["cnss.simple.declaration"].create({"year": 2026, "quarter": "1"})

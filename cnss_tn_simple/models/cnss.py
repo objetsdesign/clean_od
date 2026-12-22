@@ -19,6 +19,20 @@ class HrEmployee(models.Model):
         [("permanent", "Permanent"), ("occasional", "Occasionnel")], "Type (CNSS)",
         default="permanent", groups="hr.group_hr_user")
     cnss_excluded = fields.Boolean("Non déclaré à la CNSS", groups="hr.group_hr_user")
+    cnss_hourly_rate = fields.Float(
+        "Taux horaire (DT/h)", digits=(16, 3), groups="hr.group_hr_user",
+        help="Pour un salarié payé à l'heure, ex. 4,000. Laissez 0 pour un salarié au mois.")
+
+    def _cnss_get_hourly_rate(self):
+        """Taux horaire du salarié ; à défaut, celui du contrat horaire de la paie Enterprise."""
+        self.ensure_one()
+        emp = self.sudo()
+        if emp.cnss_hourly_rate:
+            return emp.cnss_hourly_rate
+        contract = emp.contract_id if "contract_id" in emp._fields else False
+        if contract and "wage_type" in contract._fields and contract.wage_type == "hourly":
+            return contract.hourly_wage
+        return 0.0
 
 
 class ResCompany(models.Model):
@@ -107,8 +121,17 @@ class CnssDeclaration(models.Model):
             employees = self.env["hr.employee"].search([
                 ("company_id", "=", rec.company_id.id), ("cnss_excluded", "=", False),
             ]) - rec.line_ids.employee_id
+            # Lignes déjà présentes : appliquer le taux horaire s'il a été ajouté depuis.
+            for line in rec.line_ids.filtered(lambda l: not l.hourly_rate):
+                rate = line.employee_id._cnss_get_hourly_rate()
+                if rate:
+                    line.hourly_rate = rate
             vals = []
             for emp in employees.sorted("name"):
+                rate = emp._cnss_get_hourly_rate()
+                if rate:
+                    vals.append({"declaration_id": rec.id, "employee_id": emp.id, "hourly_rate": rate})
+                    continue
                 wage = emp.sudo().contract_id.wage if "contract_id" in emp._fields else 0.0
                 vals.append({"declaration_id": rec.id, "employee_id": emp.id,
                              "month_1": wage, "month_2": wage, "month_3": wage})
@@ -117,6 +140,10 @@ class CnssDeclaration(models.Model):
 
     def action_done(self):
         for rec in self:
+            no_hours = rec.line_ids.filtered(lambda l: l.hourly_rate and not (l.hours_1 or l.hours_2 or l.hours_3))
+            if no_hours:
+                raise UserError(_("Payés à l'heure, heures non saisies pour : %s.",
+                                  ", ".join(no_hours.mapped("employee_id.name"))))
             empty = rec.line_ids.filtered(lambda l: l.total <= 0)
             if empty:
                 raise UserError(_("Salaire du trimestre à 0 pour : %s. Saisissez-le ou supprimez la ligne.",
@@ -145,9 +172,14 @@ class CnssDeclarationLine(models.Model):
     cin = fields.Char("N° CIN", compute="_compute_identity", store=True, readonly=False)
     worker_type = fields.Selection([("permanent", "Permanent"), ("occasional", "Occasionnel")], "Type",
                                    compute="_compute_identity", store=True, readonly=False)
-    month_1 = fields.Float("1er mois", digits=(16, 3))
-    month_2 = fields.Float("2e mois", digits=(16, 3))
-    month_3 = fields.Float("3e mois", digits=(16, 3))
+    hourly_rate = fields.Float("Taux horaire", digits=(16, 3),
+                               help="Rempli pour un salarié payé à l'heure : salaire du mois = heures x taux.")
+    hours_1 = fields.Float("Heures 1er mois", digits=(16, 2))
+    hours_2 = fields.Float("Heures 2e mois", digits=(16, 2))
+    hours_3 = fields.Float("Heures 3e mois", digits=(16, 2))
+    month_1 = fields.Float("1er mois", digits=(16, 3), compute="_compute_months", store=True, readonly=False)
+    month_2 = fields.Float("2e mois", digits=(16, 3), compute="_compute_months", store=True, readonly=False)
+    month_3 = fields.Float("3e mois", digits=(16, 3), compute="_compute_months", store=True, readonly=False)
     total = fields.Float("Total", digits=(16, 3), compute="_compute_total", store=True)
 
     @api.depends("employee_id")
@@ -158,6 +190,14 @@ class CnssDeclarationLine(models.Model):
             line.internal_number = emp.cnss_internal_number
             line.cin = emp.identification_id
             line.worker_type = emp.cnss_worker_type or "permanent"
+
+    @api.depends("hourly_rate", "hours_1", "hours_2", "hours_3")
+    def _compute_months(self):
+        for line in self:
+            if line.hourly_rate:
+                line.month_1 = r3(line.hours_1 * line.hourly_rate)
+                line.month_2 = r3(line.hours_2 * line.hourly_rate)
+                line.month_3 = r3(line.hours_3 * line.hourly_rate)
 
     @api.depends("month_1", "month_2", "month_3")
     def _compute_total(self):
