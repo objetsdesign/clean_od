@@ -90,13 +90,13 @@ class TestCnssSimple(TransactionCase):
         emp = self.env["hr.employee"].create({"name": "Rim"})
         dec = self.env["cnss.simple.declaration"].create({
             "year": 2026, "quarter": "4", "line_ids": [(0, 0, {"employee_id": emp.id, "month_1": 1})]})
-        self.assertFalse(dec.line_ids.matricule)
+        self.assertFalse(dec.line_ids.cnss_number)
         field = "cnss_number" if "cnss_number" in emp._fields else "cnss_matricule"
         emp.cnss_matricule = "ANCIEN"
         emp[field] = "12345678-90"
-        self.assertEqual(dec.line_ids.matricule, "12345678-90")
+        self.assertEqual(dec.line_ids.cnss_number, "12345678-90")
         dec.action_done()
         emp[field] = "99999999-99"
-        self.assertEqual(dec.line_ids.matricule, "12345678-90")
+        self.assertEqual(dec.line_ids.cnss_number, "12345678-90")
         dec.action_draft()
-        self.assertEqual(dec.line_ids.matricule, "99999999-99")
+        self.assertEqual(dec.line_ids.cnss_number, "99999999-99")

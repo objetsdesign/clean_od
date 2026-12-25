@@ -251,8 +251,8 @@ class CnssDeclaration(models.Model):
         """Reprend les matricules saisis sur les fiches employé depuis la création des lignes."""
         for line in self.line_ids:
             matricule = line.employee_id._cnss_get_matricule()
-            if matricule and matricule != line.matricule:
-                line.matricule = matricule
+            if matricule and matricule != line.cnss_number:
+                line.cnss_number = matricule
 
     def action_load_employees(self):
         """Ajoute les salariés actifs absents de la déclaration, avec leur salaire de contrat s'il existe."""
@@ -310,7 +310,7 @@ class CnssDeclarationLine(models.Model):
     currency_id = fields.Many2one(related="declaration_id.currency_id")
     sequence = fields.Integer("N° ordre", default=10)
     employee_id = fields.Many2one("hr.employee", "Salarié", required=True)
-    matricule = fields.Char("Matricule CNSS", compute="_compute_matricule", store=True, readonly=False)
+    cnss_number = fields.Char("N° CNSS (matricule assuré)", compute="_compute_matricule", store=True, readonly=False)
     internal_number = fields.Char("N° interne", compute="_compute_identity", store=True, readonly=False)
     cin = fields.Char("N° CIN", compute="_compute_identity", store=True, readonly=False)
     worker_type = fields.Selection([("permanent", "Permanent"), ("occasional", "Occasionnel")], "Type",
@@ -331,7 +331,7 @@ class CnssDeclarationLine(models.Model):
         """Toujours le matricule de la fiche employé ; une déclaration validée reste figée."""
         for line in self:
             if line.declaration_id.state != "done":
-                line.matricule = line.employee_id._cnss_get_matricule() if line.employee_id else False
+                line.cnss_number = line.employee_id._cnss_get_matricule() if line.employee_id else False
 
     @api.depends("employee_id")
     def _compute_identity(self):

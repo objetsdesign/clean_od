@@ -53,7 +53,7 @@
                                 <t t-set="l" t-value="lines[i] if i &lt; len(lines) else False"/>
                                 <tr style="height:22px">
                                     <td class="ctr"><b t-esc="'%02d' % (lines_index * 12 + i + 1)"/></td>
-                                    <td class="ctr"><span t-esc="l and (l.matricule or '-')"/></td>
+                                    <td class="ctr"><span t-esc="l and (l.cnss_number or '-')"/></td>
                                     <td><b t-esc="l and (l.employee_id.name or '').upper()"/></td>
                                     <td><span t-esc="l and l.internal_number"/></td>
                                     <td class="n"><t t-if="l" t-call="cnss_tn_simple.amt"><t t-set="v" t-value="l.month_1"/></t></td>
