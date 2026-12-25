@@ -94,5 +94,9 @@ class TestCnssSimple(TransactionCase):
         field = "cnss_number" if "cnss_number" in emp._fields else "cnss_matricule"
         emp.cnss_matricule = "ANCIEN"
         emp[field] = "12345678-90"
-        dec.action_load_employees()
-        self.assertEqual(dec.line_ids.filtered(lambda l: l.employee_id == emp).matricule, "12345678-90")
+        self.assertEqual(dec.line_ids.matricule, "12345678-90")
+        dec.action_done()
+        emp[field] = "99999999-99"
+        self.assertEqual(dec.line_ids.matricule, "12345678-90")
+        dec.action_draft()
+        self.assertEqual(dec.line_ids.matricule, "99999999-99")

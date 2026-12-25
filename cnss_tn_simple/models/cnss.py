@@ -294,6 +294,7 @@ class CnssDeclaration(models.Model):
 
     def action_draft(self):
         self.state = "draft"
+        self._refresh_matricules()
 
     def _pages(self):
         lines = self.line_ids.sorted("sequence")
@@ -309,7 +310,7 @@ class CnssDeclarationLine(models.Model):
     currency_id = fields.Many2one(related="declaration_id.currency_id")
     sequence = fields.Integer("N° ordre", default=10)
     employee_id = fields.Many2one("hr.employee", "Salarié", required=True)
-    matricule = fields.Char("Matricule CNSS", compute="_compute_identity", store=True, readonly=False)
+    matricule = fields.Char("Matricule CNSS", compute="_compute_matricule", store=True, readonly=False)
     internal_number = fields.Char("N° interne", compute="_compute_identity", store=True, readonly=False)
     cin = fields.Char("N° CIN", compute="_compute_identity", store=True, readonly=False)
     worker_type = fields.Selection([("permanent", "Permanent"), ("occasional", "Occasionnel")], "Type",
@@ -324,11 +325,18 @@ class CnssDeclarationLine(models.Model):
     month_3 = fields.Float("3e mois", digits=(16, 3), compute="_compute_months", store=True, readonly=False)
     total = fields.Float("Total", digits=(16, 3), compute="_compute_total", store=True)
 
+    @api.depends(lambda self: ["employee_id", "employee_id.cnss_matricule"] + (
+        ["employee_id.cnss_number"] if "cnss_number" in self.env["hr.employee"]._fields else []))
+    def _compute_matricule(self):
+        """Toujours le matricule de la fiche employé ; une déclaration validée reste figée."""
+        for line in self:
+            if line.declaration_id.state != "done":
+                line.matricule = line.employee_id._cnss_get_matricule() if line.employee_id else False
+
     @api.depends("employee_id")
     def _compute_identity(self):
         for line in self:
             emp = line.employee_id.sudo()
-            line.matricule = emp._cnss_get_matricule()
             line.internal_number = emp.cnss_internal_number
             line.cin = emp.identification_id
             line.worker_type = emp.cnss_worker_type or "permanent"

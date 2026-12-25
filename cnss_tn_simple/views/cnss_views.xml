@@ -60,7 +60,7 @@
                             <field name="sequence" widget="handle"/>
                             <field name="sequence" string="N°"/>
                             <field name="employee_id"/>
-                            <field name="matricule"/><field name="internal_number" optional="show"/>
+                            <field name="matricule" readonly="1" force_save="1"/><field name="internal_number" optional="show"/>
                             <field name="worker_type" optional="hide"/>
                             <field name="hourly_rate" optional="show"/>
                             <field name="hours_1" optional="show" readonly="not hourly_rate" decoration-danger="hourly_rate and not hours_1"/>
