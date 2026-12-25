@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -25,6 +27,7 @@ class TestCnssSimple(TransactionCase):
         html = self.env["ir.actions.report"]._render_qweb_html("cnss_tn_simple.report_cnss_simple", dec.ids)[0]
         self.assertIn(b"785.750", html)
         self.assertIn(b"MOHAMED HAMDI", html)
+        self.assertNotIn("N° CIN".encode(), html)
 
     def test_horaire(self):
         emp = self.env["hr.employee"].create({"name": "Abir", "cnss_hourly_rate": 4})
@@ -54,3 +57,31 @@ class TestCnssSimple(TransactionCase):
         self.env["hr.employee"].create({"name": "Test"})
         dec.action_load_employees()
         self.assertTrue(dec.line_ids)
+
+    def test_base_cnss_est_le_brut_pas_l_imposable(self):
+        class Lines(list):
+            def filtered(self, func):
+                return Lines(l for l in self if func(l))
+
+            def mapped(self, name):
+                return [getattr(l, name) for l in self]
+
+            def __getitem__(self, key):
+                res = super().__getitem__(key)
+                return Lines(res) if isinstance(key, slice) else res
+
+        def line(code, category, name, total):
+            return SimpleNamespace(code=code, category_id=SimpleNamespace(code=category), name=name, total=total)
+
+        def slip(*lines):
+            return SimpleNamespace(line_ids=Lines(lines), gross_wage=945.271, basic_wage=666,
+                                   _fields={"gross_wage", "basic_wage"})
+
+        dec = self.env["cnss.simple.declaration"].create({"year": 2026, "quarter": "4"})
+        taxable = line("GROSS", "GROSS", "Salaire imposable", 945.271)
+        for brut in (line("BRUT", "X", "Brut", 1046.580), line("SB", "BRUT", "Brut", 1046.580),
+                     line("SB", "X", "Salaire brut", 1046.580)):
+            self.assertEqual(dec._payslip_amount(slip(taxable, brut)), 1046.580)
+        self.assertEqual(dec._payslip_amount(slip(taxable)), 945.271)
+        dec.payslip_basis = "basic"
+        self.assertEqual(dec._payslip_amount(slip(taxable)), 666)

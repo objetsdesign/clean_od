@@ -47,7 +47,7 @@
                         </tr></table>
                         <table>
                             <tr><th>N° ordre</th><th>MATRICULE CNSS</th><th style="width:28%">IDENTITE DU SALARIE</th>
-                                <th>N° interne</th><th>N° CIN</th><th>1<sup>ER</sup> MOIS</th><th>2<sup>EME</sup> MOIS</th>
+                                <th>N° interne</th><th>1<sup>ER</sup> MOIS</th><th>2<sup>EME</sup> MOIS</th>
                                 <th>3<sup>EME</sup> MOIS</th><th>TOTAL</th></tr>
                             <t t-foreach="range(12)" t-as="i">
                                 <t t-set="l" t-value="lines[i] if i &lt; len(lines) else False"/>
@@ -56,7 +56,6 @@
                                     <td class="ctr"><span t-esc="l and (l.matricule or '-')"/></td>
                                     <td><b t-esc="l and (l.employee_id.name or '').upper()"/></td>
                                     <td><span t-esc="l and l.internal_number"/></td>
-                                    <td class="ctr"><b t-esc="l and (l.cin or '00000000')"/></td>
                                     <td class="n"><t t-if="l" t-call="cnss_tn_simple.amt"><t t-set="v" t-value="l.month_1"/></t></td>
                                     <td class="n"><t t-if="l" t-call="cnss_tn_simple.amt"><t t-set="v" t-value="l.month_2"/></t></td>
                                     <td class="n"><t t-if="l" t-call="cnss_tn_simple.amt"><t t-set="v" t-value="l.month_3"/></t></td>
@@ -64,7 +63,7 @@
                                 </tr>
                             </t>
                             <tr style="font-weight:bold">
-                                <td colspan="5" class="ctr">TOTAL<t t-if="len(o._pages()) &gt; 1"> PAGE <t t-esc="lines_index + 1"/></t></td>
+                                <td colspan="4" class="ctr">TOTAL<t t-if="len(o._pages()) &gt; 1"> PAGE <t t-esc="lines_index + 1"/></t></td>
                                 <t t-foreach="['month_1', 'month_2', 'month_3', 'total']" t-as="f">
                                     <td class="n"><t t-call="cnss_tn_simple.amt"><t t-set="v" t-value="sum(lines.mapped(f))"/></t></td>
                                 </t>

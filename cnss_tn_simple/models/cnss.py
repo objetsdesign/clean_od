@@ -70,9 +70,10 @@ class CnssDeclaration(models.Model):
     date_done = fields.Date("Fait le", default=fields.Date.context_today)
     state = fields.Selection([("draft", "Brouillon"), ("done", "Validée")], default="draft", required=True)
     payslip_basis = fields.Selection(
-        [("gross", "Salaire brut"), ("basic", "Salaire de base")], "Montant repris de la paie",
+        [("gross", "Salaire brut (base CNSS)"), ("basic", "Salaire de base")], "Montant repris de la paie",
         default="gross", required=True,
-        help="Colonne des bulletins reprise comme salaire soumis à la CNSS. Normalement le salaire brut.")
+        help="Colonne des bulletins reprise comme salaire soumis à la CNSS. Normalement le salaire brut avant CNSS, "
+             "et non le salaire imposable.")
     has_payroll = fields.Boolean(compute="_compute_has_payroll")
 
     count_permanent = fields.Integer("Permanents", compute="_compute_totals")
@@ -126,14 +127,31 @@ class CnssDeclaration(models.Model):
     def _compute_has_payroll(self):
         self.has_payroll = "hr.payslip" in self.env
 
+    def _payslip_cnss_gross(self, slip):
+        """Brut servant de base à la CNSS, avant déduction de la CNSS.
+
+        Le champ gross_wage d'Odoo lit la règle GROSS, qui est ici le salaire imposable
+        (brut - CNSS). On lit donc d'abord la règle BRUT, puis la catégorie BRUT, et enfin
+        une règle nommée « Salaire brut ». Sans brut distinct, on garde le brut standard d'Odoo.
+        """
+        lines = slip.line_ids
+        found = (lines.filtered(lambda l: l.code == "BRUT")
+                 or lines.filtered(lambda l: l.category_id.code == "BRUT")
+                 or lines.filtered(lambda l: (l.name or "").strip().lower() == "salaire brut")[:1])
+        if found:
+            return sum(found.mapped("total"))
+        if "gross_wage" in slip._fields:
+            return slip.gross_wage
+        return sum(lines.filtered(lambda l: l.code == "GROSS").mapped("total"))
+
     def _payslip_amount(self, slip):
-        """Brut (ou base) d'un bulletin : champ de la paie Enterprise, sinon lignes GROSS / BASIC."""
-        field = "gross_wage" if self.payslip_basis == "gross" else "basic_wage"
-        if field in slip._fields:
-            amount = slip[field]
+        """Brut CNSS (ou salaire de base) d'un bulletin."""
+        if self.payslip_basis == "gross":
+            amount = self._payslip_cnss_gross(slip)
+        elif "basic_wage" in slip._fields:
+            amount = slip.basic_wage
         else:
-            code = "GROSS" if self.payslip_basis == "gross" else "BASIC"
-            amount = sum(slip.line_ids.filtered(lambda l: l.code == code).mapped("total"))
+            amount = sum(slip.line_ids.filtered(lambda l: l.code == "BASIC").mapped("total"))
         if "credit_note" in slip._fields and slip.credit_note:
             amount = -abs(amount)
         return amount
