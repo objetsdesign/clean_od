@@ -18,7 +18,8 @@ def r3(amount):
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
-    cnss_matricule = fields.Char("Matricule CNSS", groups="hr.group_hr_user")
+    # Même champ que dans la paie tunisienne : le déclarer ici permet le related sans dépendre du module.
+    cnss_number = fields.Char("N° CNSS (matricule assuré)", groups="hr.group_hr_user")
     cnss_internal_number = fields.Char("N° interne", groups="hr.group_hr_user")
     cnss_worker_type = fields.Selection(
         [("permanent", "Permanent"), ("occasional", "Occasionnel")], "Type (CNSS)",
@@ -27,19 +28,6 @@ class HrEmployee(models.Model):
     cnss_hourly_rate = fields.Float(
         "Taux horaire (DT/h)", digits=(16, 3), groups="hr.group_hr_user",
         help="Pour un salarié payé à l'heure, ex. 4,000. Laissez 0 pour un salarié au mois.")
-
-    cnss_has_number = fields.Boolean(compute="_compute_cnss_has_number", groups="hr.group_hr_user")
-
-    def _compute_cnss_has_number(self):
-        """Vrai si la paie tunisienne fournit déjà « N° CNSS (matricule assuré) »."""
-        self.cnss_has_number = "cnss_number" in self._fields
-
-    def _cnss_get_matricule(self):
-        """Matricule de la fiche employé (onglet Paie Tunisie), sinon celui de ce module."""
-        self.ensure_one()
-        emp = self.sudo()
-        number = emp.cnss_number if "cnss_number" in emp._fields else False
-        return number or emp.cnss_matricule
 
     def _cnss_get_hourly_rate(self):
         """Taux horaire du salarié ; à défaut, celui du contrat horaire de la paie Enterprise."""
@@ -203,7 +191,6 @@ class CnssDeclaration(models.Model):
                 line.write(vals)
             else:
                 Line.create(dict(vals, declaration_id=self.id, employee_id=emp.id))
-        self._refresh_matricules()
         missing = self._explain_missing_payslips(
             self.line_ids.filtered(lambda l: l.employee_id not in amounts and not l.total), start, end, states)
         doubles = [f"{emp.name} ({', '.join(refs)})" for (emp, _i), refs in counts.items() if len(refs) > 1]
@@ -247,13 +234,6 @@ class CnssDeclaration(models.Model):
             reasons.append(f"• {emp.name} : {reason}")
         return reasons
 
-    def _refresh_matricules(self):
-        """Reprend les matricules saisis sur les fiches employé depuis la création des lignes."""
-        for line in self.line_ids:
-            matricule = line.employee_id._cnss_get_matricule()
-            if matricule and matricule != line.cnss_number:
-                line.cnss_number = matricule
-
     def action_load_employees(self):
         """Ajoute les salariés actifs absents de la déclaration, avec leur salaire de contrat s'il existe."""
         for rec in self:
@@ -277,7 +257,6 @@ class CnssDeclaration(models.Model):
                 vals.append({"declaration_id": rec.id, "employee_id": emp.id,
                              "month_1": wage, "month_2": wage, "month_3": wage})
             self.env["cnss.simple.declaration.line"].create(vals)
-            rec._refresh_matricules()
         return True
 
     def action_done(self):
@@ -294,7 +273,6 @@ class CnssDeclaration(models.Model):
 
     def action_draft(self):
         self.state = "draft"
-        self._refresh_matricules()
 
     def _pages(self):
         lines = self.line_ids.sorted("sequence")
@@ -310,7 +288,7 @@ class CnssDeclarationLine(models.Model):
     currency_id = fields.Many2one(related="declaration_id.currency_id")
     sequence = fields.Integer("N° ordre", default=10)
     employee_id = fields.Many2one("hr.employee", "Salarié", required=True)
-    cnss_number = fields.Char("N° CNSS (matricule assuré)", compute="_compute_matricule", store=True, readonly=False)
+    cnss_number = fields.Char(related="employee_id.cnss_number")
     internal_number = fields.Char("N° interne", compute="_compute_identity", store=True, readonly=False)
     cin = fields.Char("N° CIN", compute="_compute_identity", store=True, readonly=False)
     worker_type = fields.Selection([("permanent", "Permanent"), ("occasional", "Occasionnel")], "Type",
@@ -324,14 +302,6 @@ class CnssDeclarationLine(models.Model):
     month_2 = fields.Float("2e mois", digits=(16, 3), compute="_compute_months", store=True, readonly=False)
     month_3 = fields.Float("3e mois", digits=(16, 3), compute="_compute_months", store=True, readonly=False)
     total = fields.Float("Total", digits=(16, 3), compute="_compute_total", store=True)
-
-    @api.depends(lambda self: ["employee_id", "employee_id.cnss_matricule"] + (
-        ["employee_id.cnss_number"] if "cnss_number" in self.env["hr.employee"]._fields else []))
-    def _compute_matricule(self):
-        """Toujours le matricule de la fiche employé ; une déclaration validée reste figée."""
-        for line in self:
-            if line.declaration_id.state != "done":
-                line.cnss_number = line.employee_id._cnss_get_matricule() if line.employee_id else False
 
     @api.depends("employee_id")
     def _compute_identity(self):

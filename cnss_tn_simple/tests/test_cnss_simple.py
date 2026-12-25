@@ -86,17 +86,11 @@ class TestCnssSimple(TransactionCase):
         dec.payslip_basis = "basic"
         self.assertEqual(dec._payslip_amount(slip(taxable)), 666)
 
-    def test_matricule_de_la_fiche_employe(self):
-        emp = self.env["hr.employee"].create({"name": "Rim"})
+    def test_cnss_number_related(self):
+        emp = self.env["hr.employee"].create({"name": "Rim", "cnss_number": "12345678-90"})
         dec = self.env["cnss.simple.declaration"].create({
             "year": 2026, "quarter": "4", "line_ids": [(0, 0, {"employee_id": emp.id, "month_1": 1})]})
-        self.assertFalse(dec.line_ids.cnss_number)
-        field = "cnss_number" if "cnss_number" in emp._fields else "cnss_matricule"
-        emp.cnss_matricule = "ANCIEN"
-        emp[field] = "12345678-90"
+        self.assertEqual(dec.line_ids._fields["cnss_number"].related, "employee_id.cnss_number")
         self.assertEqual(dec.line_ids.cnss_number, "12345678-90")
-        dec.action_done()
-        emp[field] = "99999999-99"
-        self.assertEqual(dec.line_ids.cnss_number, "12345678-90")
-        dec.action_draft()
+        emp.cnss_number = "99999999-99"
         self.assertEqual(dec.line_ids.cnss_number, "99999999-99")
