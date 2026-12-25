@@ -61,7 +61,7 @@
                             <field name="sequence" string="N°"/>
                             <field name="employee_id"/>
                             <field name="matricule"/><field name="internal_number" optional="show"/>
-                            <field name="cin"/><field name="worker_type" optional="hide"/>
+                            <field name="worker_type" optional="hide"/>
                             <field name="hourly_rate" optional="show"/>
                             <field name="hours_1" optional="show" readonly="not hourly_rate" decoration-danger="hourly_rate and not hours_1"/>
                             <field name="month_1" sum="Total" readonly="hourly_rate"/>
@@ -88,7 +88,8 @@
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='identification_id']" position="after">
-                <field name="cnss_matricule"/>
+                <field name="cnss_has_number" invisible="1"/>
+                <field name="cnss_matricule" invisible="cnss_has_number"/>
                 <field name="cnss_internal_number"/>
                 <field name="cnss_worker_type"/>
                 <field name="cnss_hourly_rate"/>

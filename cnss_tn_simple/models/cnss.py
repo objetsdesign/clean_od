@@ -28,6 +28,19 @@ class HrEmployee(models.Model):
         "Taux horaire (DT/h)", digits=(16, 3), groups="hr.group_hr_user",
         help="Pour un salarié payé à l'heure, ex. 4,000. Laissez 0 pour un salarié au mois.")
 
+    cnss_has_number = fields.Boolean(compute="_compute_cnss_has_number", groups="hr.group_hr_user")
+
+    def _compute_cnss_has_number(self):
+        """Vrai si la paie tunisienne fournit déjà « N° CNSS (matricule assuré) »."""
+        self.cnss_has_number = "cnss_number" in self._fields
+
+    def _cnss_get_matricule(self):
+        """Matricule de la fiche employé (onglet Paie Tunisie), sinon celui de ce module."""
+        self.ensure_one()
+        emp = self.sudo()
+        number = emp.cnss_number if "cnss_number" in emp._fields else False
+        return number or emp.cnss_matricule
+
     def _cnss_get_hourly_rate(self):
         """Taux horaire du salarié ; à défaut, celui du contrat horaire de la paie Enterprise."""
         self.ensure_one()
@@ -190,6 +203,7 @@ class CnssDeclaration(models.Model):
                 line.write(vals)
             else:
                 Line.create(dict(vals, declaration_id=self.id, employee_id=emp.id))
+        self._refresh_matricules()
         missing = self._explain_missing_payslips(
             self.line_ids.filtered(lambda l: l.employee_id not in amounts and not l.total), start, end, states)
         doubles = [f"{emp.name} ({', '.join(refs)})" for (emp, _i), refs in counts.items() if len(refs) > 1]
@@ -233,6 +247,13 @@ class CnssDeclaration(models.Model):
             reasons.append(f"• {emp.name} : {reason}")
         return reasons
 
+    def _refresh_matricules(self):
+        """Reprend les matricules saisis sur les fiches employé depuis la création des lignes."""
+        for line in self.line_ids:
+            matricule = line.employee_id._cnss_get_matricule()
+            if matricule and matricule != line.matricule:
+                line.matricule = matricule
+
     def action_load_employees(self):
         """Ajoute les salariés actifs absents de la déclaration, avec leur salaire de contrat s'il existe."""
         for rec in self:
@@ -256,6 +277,7 @@ class CnssDeclaration(models.Model):
                 vals.append({"declaration_id": rec.id, "employee_id": emp.id,
                              "month_1": wage, "month_2": wage, "month_3": wage})
             self.env["cnss.simple.declaration.line"].create(vals)
+            rec._refresh_matricules()
         return True
 
     def action_done(self):
@@ -306,7 +328,7 @@ class CnssDeclarationLine(models.Model):
     def _compute_identity(self):
         for line in self:
             emp = line.employee_id.sudo()
-            line.matricule = emp.cnss_matricule
+            line.matricule = emp._cnss_get_matricule()
             line.internal_number = emp.cnss_internal_number
             line.cin = emp.identification_id
             line.worker_type = emp.cnss_worker_type or "permanent"
